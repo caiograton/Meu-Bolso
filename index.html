@@ -1023,6 +1023,10 @@ body.kbon nav{display:none!important}body.kbon #fab{display:none!important}
 /* Guardando por mês: título pode quebrar; o prazo vai para a linha de baixo */
 .gmcv small{white-space:normal!important}
 .ppin input:focus{outline:none!important;box-shadow:none!important}.ppin input::selection{background:rgba(201,162,74,.35)}
+/* v0292: a barra das abas fica sempre por cima da lista (o mini cartão não vaza ao rolar) */
+nav{z-index:3}
+/* etiquetas da linha nunca quebram no meio */
+.item .faest,.item .kc-pc{white-space:nowrap;display:inline-block}
 </style>
 </head>
 <body>
