@@ -8,16 +8,16 @@
     "icons": "capacitor-assets generate --android --assetPath assets"
   },
   "dependencies": {
-    "@capacitor/android": "latest",
-    "@capacitor/app": "latest",
-    "@capacitor/core": "latest",
-    "@capacitor/filesystem": "latest",
-    "@capacitor/local-notifications": "latest",
-    "@capacitor/share": "latest"
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/app": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/filesystem": "^8.0.0",
+    "@capacitor/local-notifications": "^8.0.0",
+    "@capacitor/share": "^8.0.0"
   },
   "devDependencies": {
     "@capacitor/assets": "latest",
-    "@capacitor/cli": "latest",
+    "@capacitor/cli": "^8.0.0",
     "@fontsource/bricolage-grotesque": "latest",
     "pdfjs-dist": "6.2.108"
   }
