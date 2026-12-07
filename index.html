@@ -3159,7 +3159,7 @@ function celShow(g,I){CELON=true;var cols=["#7B1F2A","#C9A55A","#5C8C6D","#E0A92
   '<button type="button" class="save" id="celok">'+esc(TT("Aproveitar"))+'</button><button type="button" class="gn-2" id="celnew">'+esc(TT("Criar nova meta"))+'</button></div>';
  Q("app").appendChild(o);requestAnimationFrame(function(){requestAnimationFrame(function(){o.classList.add("on")})});
  Q("celok").onclick=function(){celClose()};Q("celnew").onclick=function(){celClose();openGoal(null)}}
-function celClose(){var o=Q("celw");if(o)o.remove();CELON=false;setTimeout(goalWatch,400)}
+function celClose(){var o=Q("celw");if(o)o.remove();CELON=false;setTimeout(goalWatch,400);try{ppRetry()}catch(e){}}
 
 /* ---- Permissões com a cara do app ---- */
 var PRI={nby:{ic:'<path d="M7 7.5a7 7 0 0 1 10 0M9.3 10a3.6 3.6 0 0 1 5.4 0"/><circle cx="12" cy="13" r="1.3"/><rect x="5" y="15.5" width="5.5" height="5" rx="1.2"/><rect x="13.5" y="15.5" width="5.5" height="5" rx="1.2"/>',t:"Dispositivos próximos para a troca por perto",p:"Para os dois celulares conversarem direto, sem internet, o Android pede a permissão de Dispositivos próximos (Bluetooth e Wi-Fi).",pts:[["Só durante a troca","O app usa só enquanto o QR está aberto."],["Tudo cifrado","Os lançamentos vão direto de um celular para o outro."],["Sem usar sua localização","No Android 12 ou mais antigo, o Android chama esta permissão de Localização. O Sigillum não usa nem guarda onde você está."],["Prefere não permitir?","Use Longe · código para trocar por mensagem."]],b:"Permitir",dt:"Dispositivos próximos desativado",ds:"2. Permissões › Dispositivos próximos"},cam:{ic:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',t:"Câmera para a foto de perfil",p:"O Sigillum usa a câmera só quando você toca em Tirar foto, para a sua foto de perfil.",pts:[["A foto fica no celular","Ela não é enviada para lugar nenhum."],["Só quando você pedir","A câmera nunca liga sozinha."],["Prefere não permitir?","Você pode escolher uma foto da galeria."]],b:"Permitir câmera",dt:"Câmera desativada",ds:"2. Permissões › Câmera"},
@@ -3832,7 +3832,7 @@ function tuCel(){if(Q("celw")||tuCelDone())return;try{localStorage.setItem("tuce
  o.innerHTML=(rm?'':'<div class="gn-cf" aria-hidden="true">'+cf+'</div>')+'<div class="gn-cc"><div class="gn-cr"><svg viewBox="0 0 180 180" aria-hidden="true"><circle cx="90" cy="90" r="80" fill="none" stroke="rgba(201,165,90,.22)" stroke-width="9"/><circle class="gn-arc" cx="90" cy="90" r="80" fill="none" stroke="#C9A55A" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+C.toFixed(1)+'" transform="rotate(-90 90 90)"/></svg>'+sealSvg("tucel")+'</div>'+
   '<div class="gn-c1">'+esc(TF("{n} de {t} tutoriais",{n:TUP.length,t:TUP.length}))+'</div><div class="gn-c2">'+esc(TT("Parabéns!"))+'</div><p>'+TF("Agora você já conhece {t}. Fique à vontade para usar do seu jeito.",{t:"<b>"+esc(TT("tudo do Sigillum"))+"</b>"})+'</p><p class="tu-cp">'+esc(TT("Se bater alguma dúvida, os tutoriais continuam em Configurações › Tutoriais."))+'</p><button type="button" class="save" id="celok">'+esc(TT("Começar a usar"))+'</button></div>';
  Q("app").appendChild(o);requestAnimationFrame(function(){o.classList.add("on");var a=o.querySelector(".gn-arc");if(a)setTimeout(function(){a.style.transition="stroke-dashoffset 1.1s ease";a.style.strokeDashoffset="0"},80)});
- Q("celok").onclick=function(){var x=Q("celw");if(x)x.remove()}}
+ Q("celok").onclick=function(){var x=Q("celw");if(x)x.remove();try{ppRetry()}catch(e){}}}
 
 AVI.cap='<path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6.5 11.6v4.2c1.6 1.5 3.4 2.2 5.5 2.2s3.9-.7 5.5-2.2v-4.2"/><path d="M21.5 9.5v5"/>';
 setTimeout(function(){try{tuUI()}catch(e){}},0);
@@ -5537,16 +5537,19 @@ var _pickCal=pickCal;pickCal=function(){var r=_pickCal.apply(this,arguments);try
  function P(){if(!OB.pp)OB.pp={v:{},n:0,t:0,f:Date.now()};return OB.pp}
  function sub(){return isPlus()&&(!plTest()||plSub())}
  var PREV=null;
- function busy(){return !!(Q("ob")||Q("ppd")||document.querySelector(".gmov,.gn-full.on,#plpay,#prw,#pllk,#rmsh,#tpsh")||(Q("bg")&&Q("bg").classList.contains("open"))||(Q("cbg")&&Q("cbg").classList.contains("open"))||(typeof tourOn==="function"&&tourOn()))}
+ function busy(){return !!(Q("ob")||Q("ppd")||Q("celw")||document.querySelector(".gmov,.gn-full.on,#plpay,#prw,#pllk,#rmsh,#tpsh")||(Q("bg")&&Q("bg").classList.contains("open"))||(Q("cbg")&&Q("cbg").classList.contains("open"))||(typeof tourOn==="function"&&tourOn()))}
  function due(p){if(p.done||p.n>=2||sub())return false;var now=Date.now(),D=864e5;
   if(p.n===1)return now-p.t>7*D;
   var all=["lanc","cot","metas","cfg"].every(function(k){return p.v[k]});var t0=OB.dt||p.f;return all||now-t0>3*D}
  window.ppCheck=function(){if(!OB||!OB.done)return;var p=P(),t=typeof tab!=="undefined"?tab:"";if(t&&t!=="resumo")p.v[t]=1;var came=PREV&&PREV!=="resumo"&&t==="resumo";PREV=t;
-  if(!came||!due(p))return;setTimeout(function(){if(tab!=="resumo"||busy()||!due(P()))return;ppShow()},650)};
+  if(!came&&!(p.w&&!window.PPB&&t==="resumo"))return;window.PPB=1;if(!due(p))return;
+  setTimeout(function(){if(tab!=="resumo"||!due(P()))return;if(busy()){if(Q("celw")){P().w=1;obSave()}return}ppShow()},650)};
+ /*v0295: o "Está gostando" nunca abre por cima do parabéns dos tutoriais: espera ele fechar (ou a próxima abertura do app)*/
+ window.ppRetry=function(){setTimeout(function(){if(tab!=="resumo"||busy()||!due(P()))return;ppShow()},700)};
  window.ppMark=function(k){if(!OB||!OB.done)return;P().v[k]=1;obSave()};
  function close(){var d=Q("ppd");if(!d)return;d.classList.remove("on");setTimeout(function(){d.remove()},220)}
  function later(){var p=P();p.n++;p.t=Date.now();obSave();close()}
- window.ppShow=function(){var p=P(),d=Q("ppd");if(d)d.remove();d=document.createElement("div");d.id="ppd";d.className="ppdim";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
+ window.ppShow=function(){var p=P(),d=Q("ppd");if(p.w){delete p.w;obSave()}if(d)d.remove();d=document.createElement("div");d.id="ppd";d.className="ppdim";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
   d.innerHTML='<div class="ppdlg"><div class="ppsl">'+sealSvg("pps")+'</div><h3>'+H_("Está gostando do {a}?",{a:"<em>Sigillum</em>"})+'</h3><p>'+E_("Você já passou pelas principais partes do app. Conta pra gente como está sendo.")+'</p><button type="button" class="ppb p" data-pp="y">'+E_("Sim, estou gostando")+'</button><button type="button" class="ppb s" data-pp="m">'+E_("Mais ou menos")+'</button><button type="button" class="ppb l" data-pp="x">'+E_("Agora não")+'</button></div>';
   Q("app").appendChild(d);requestAnimationFrame(function(){d.classList.add("on")});
   d.onclick=function(e){if(e.target===d){later();return}var b=e.target.closest("[data-pp]");if(!b)return;var k=b.dataset.pp;
