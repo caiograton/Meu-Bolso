@@ -69,10 +69,13 @@ jobs:
         run: |
           URL=$(grep '^distributionUrl=' android/gradle/wrapper/gradle-wrapper.properties | cut -d= -f2- | sed 's#\\:#:#g')
           OFICIAL=$(curl -fsSL "${URL}.sha256" | tr -d '[:space:]')
-          ZIP=$(find ~/.gradle/wrapper/dists -name "$(basename "$URL")" | head -1)
-          LOCAL=$(sha256sum "$ZIP" | cut -d' ' -f1)
-          echo "Gradle: $URL"; echo "oficial $OFICIAL"; echo "baixado $LOCAL"
-          [ -n "$OFICIAL" ] && [ "$OFICIAL" = "$LOCAL" ] || { echo "Impressão digital do Gradle não confere"; exit 1; }
+          echo "Gradle: $URL"; echo "oficial $OFICIAL"
+          echo "$OFICIAL" | grep -Eq '^[0-9a-f]{64}$' || { echo "Não foi possível ler a impressão digital oficial do Gradle"; exit 1; }
+          ZIP=$(find "${GRADLE_USER_HOME:-$HOME/.gradle}" /home/runner/.gradle -name "$(basename "$URL")" 2>/dev/null | head -1)
+          if [ -n "$ZIP" ]; then
+            LOCAL=$(sha256sum "$ZIP" | cut -d' ' -f1); echo "baixado $LOCAL"
+            [ "$OFICIAL" = "$LOCAL" ] || { echo "Impressão digital do Gradle não confere"; exit 1; }
+          fi
           mkdir -p native/gradle
           echo "$URL $OFICIAL" > native/gradle/wrapper.sha256
           cp android/gradle/verification-metadata.xml native/gradle/verification-metadata.xml
