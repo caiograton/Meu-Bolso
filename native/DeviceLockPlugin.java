@@ -96,4 +96,28 @@ public class DeviceLockPlugin extends Plugin {
         }
         call.resolve();
     }
+
+    /** Cofre do aparelho (Android Keystore): cifra um texto curto, como a senha do backup automático. */
+    @PluginMethod
+    public void cofreEnc(PluginCall call) {
+        try {
+            JSObject o = new JSObject();
+            o.put("c", Cofre.cifrar(call.getString("t", "")));
+            call.resolve(o);
+        } catch (Exception e) {
+            call.reject("cofre");
+        }
+    }
+
+    /** Abre um texto cifrado pelo cofre deste aparelho. */
+    @PluginMethod
+    public void cofreDec(PluginCall call) {
+        try {
+            JSObject o = new JSObject();
+            o.put("t", Cofre.abrir(call.getString("c", "")));
+            call.resolve(o);
+        } catch (Exception e) {
+            call.reject("cofre");
+        }
+    }
 }

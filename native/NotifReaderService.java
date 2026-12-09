@@ -14,8 +14,8 @@ import java.util.Set;
 
 /**
  * Lançamento automático (Plus). Só guarda avisos dos apps que a pessoa escolheu no
- * Sigillum, e só título, texto, app e hora. Tudo fica neste aparelho, numa fila que o
- * app lê e apaga ao abrir. Nada sai do celular.
+ * Sigillum, e só título, texto, app e hora. Tudo fica neste aparelho, numa fila cifrada
+ * pelo cofre do aparelho (Cofre), que o app lê e apaga ao abrir. Nada sai do celular.
  */
 public class NotifReaderService extends NotificationListenerService {
     static final String PREFS = "mb_au";
@@ -87,17 +87,23 @@ public class NotifReaderService extends NotificationListenerService {
 
     static synchronized void push(Context c, JSONObject o) throws Exception {
         SharedPreferences p = c.getSharedPreferences(PREFS, MODE_PRIVATE);
-        JSONArray q = new JSONArray(p.getString("q", "[]"));
+        JSONArray q = fila(p);
         q.put(o);
         JSONArray out = new JSONArray();
         for (int i = Math.max(0, q.length() - MAX); i < q.length(); i++) out.put(q.get(i));
-        p.edit().putString("q", out.toString()).apply();
+        p.edit().putString("q", Cofre.guardar(out.toString())).apply();
     }
 
     static synchronized JSONArray take(Context c) throws Exception {
         SharedPreferences p = c.getSharedPreferences(PREFS, MODE_PRIVATE);
-        JSONArray q = new JSONArray(p.getString("q", "[]"));
+        JSONArray q = fila(p);
         p.edit().putString("q", "[]").apply();
         return q;
+    }
+
+    /** A fila fica cifrada pelo cofre do aparelho (Cofre). Fila antiga, sem cifra, é lida como está. */
+    private static JSONArray fila(SharedPreferences p) {
+        try { return new JSONArray(Cofre.abrir(p.getString("q", "[]"))); }
+        catch (Exception e) { return new JSONArray(); }
     }
 }

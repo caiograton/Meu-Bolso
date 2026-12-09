@@ -15,6 +15,7 @@ fi
 grep -q 'android:allowBackup="false"' "$MANIFEST" || { echo "allowBackup não desativado"; exit 1; }
 
 cp native/DeviceLockPlugin.java "$PKG_DIR/DeviceLockPlugin.java"
+cp native/Cofre.java "$PKG_DIR/Cofre.java"
 cp native/VoiceEntryPlugin.java "$PKG_DIR/VoiceEntryPlugin.java"
 cp native/FileSavePlugin.java "$PKG_DIR/FileSavePlugin.java"
 cp native/SafeAreaPlugin.java "$PKG_DIR/SafeAreaPlugin.java"

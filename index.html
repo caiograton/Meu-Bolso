@@ -3442,6 +3442,15 @@ var BK={busy:false};
 function bkGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function bkSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
 function bkB64(u8){var s="",i;for(i=0;i<u8.length;i+=32768)s+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));return btoa(s)}
+/* Senha do backup automático: guardada pelo cofre do aparelho (Android Keystore, plugin DeviceLock).
+   Sem o cofre (navegador/testes) ou se ele falhar, fica como antes. Senha antiga, sem cifra, é cifrada na primeira leitura.
+   Se o cofre não conseguir abrir a senha guardada, o backup automático é desligado (a pessoa liga de novo com a senha). */
+var CFRP="cofre1:";
+async function cfrEnc(t){var P=gnPlg("DeviceLock");if(!P||!P.cofreEnc)return null;try{var r=await P.cofreEnc({t:t});return r&&typeof r.c==="string"&&r.c.indexOf(CFRP)===0?r.c:null}catch(e){return null}}
+async function bkPwSet(p){var c=await cfrEnc(p);bkSet("bkpw",c||p)}
+async function bkPwGet(){var v=bkGet("bkpw");if(!v)return null;
+  if(v.indexOf(CFRP)===0){var P=gnPlg("DeviceLock");try{var r=P&&P.cofreDec?await P.cofreDec({c:v}):null;if(r&&typeof r.t==="string")return r.t}catch(e){}bkSet("bkauto","0");return null}
+  var c=await cfrEnc(v);if(c)bkSet("bkpw",c);return v}
 function bkUnB64(b){var s=atob(b),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
 var BKSKIP={cotc:1,bkpw:1,bklast:1,bkauto:1,bkalast:1,bkauris:1,bkrd:1,plsim:1,plav:1,fuse:1};
 function bkSnap(){var o={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!BKSKIP[k])o[k]=localStorage.getItem(k)}}catch(e){}return o}
@@ -3486,8 +3495,8 @@ function bkPw(mode,txt){var two=mode!=="open",o=document.createElement("div");o.
   if(two){if(p1.length<6){err("Use pelo menos 6 caracteres.");return}if(p1!==Q("bkp2").value){err("As senhas não conferem.");return}}else if(!p1){err("Digite a senha.");return}
   BK.busy=true;var bt=this;bt.disabled=true;bt.textContent=TT(mode==="open"?"Abrindo…":"Criando backup…");
   try{if(mode==="open"){bkProg("Abrindo o backup…","Conferindo a senha e lendo o arquivo",50);var data;try{data=await bkOpen(txt,p1)}catch(x){dlHide();throw x}bkProg("Abrindo o backup…","Conferindo a senha e lendo o arquivo",100);await dlWait(300);dlHide();cl();bkRestoreAsk(data)}
-   else if(mode==="auto"){bkSet("bkpw",p1);bkSet("bkauto","1");cl();await bkAuto(true);bkPage();gnToast(TT("Backup automático ligado."))}
-   else{var use=Q("bkuse")&&Q("bkuse").getAttribute("aria-checked")==="true";cl();bkProg("Criando backup…","Juntando seus lançamentos, metas e configurações",25);await dlWait(400);bkProg("Protegendo com a sua senha…","Criptografando o arquivo no próprio celular",60);var t=await bkMake(p1);bkProg("Salvando em Downloads › Sigillum…",bkName(false),90,true);var w;try{w=await bkWrite(t,false)}catch(x){dlHide();gnToast(TT("Não foi possível concluir agora. Tente de novo."));return}bkProg("Salvando em Downloads › Sigillum…",w.name,100,true);await dlWait(400);dlHide();bkSet("bklast",String(Date.now()));if(use)bkSet("bkpw",p1);bkDone(w);bkPage();render()}}
+   else if(mode==="auto"){await bkPwSet(p1);bkSet("bkauto","1");cl();await bkAuto(true);bkPage();gnToast(TT("Backup automático ligado."))}
+   else{var use=Q("bkuse")&&Q("bkuse").getAttribute("aria-checked")==="true";cl();bkProg("Criando backup…","Juntando seus lançamentos, metas e configurações",25);await dlWait(400);bkProg("Protegendo com a sua senha…","Criptografando o arquivo no próprio celular",60);var t=await bkMake(p1);bkProg("Salvando em Downloads › Sigillum…",bkName(false),90,true);var w;try{w=await bkWrite(t,false)}catch(x){dlHide();gnToast(TT("Não foi possível concluir agora. Tente de novo."));return}bkProg("Salvando em Downloads › Sigillum…",w.name,100,true);await dlWait(400);dlHide();bkSet("bklast",String(Date.now()));if(use)await bkPwSet(p1);bkDone(w);bkPage();render()}}
   catch(e){bt.disabled=false;bt.textContent=TT(mode==="open"?"Abrir backup":mode==="auto"?"Ligar backup automático":"Criar backup");err(e&&e.message==="pw"?"Senha incorreta.":"Não foi possível concluir agora. Tente de novo.")}finally{BK.busy=false}}}
 function bkProg(t,s,p,raw){var d=Q("dlp");d.classList.add("gn-dlp");dlProg(TT(t),raw?s:TT(s),p)}
 function bkDone(w){var o=document.createElement("div");o.id="bkdn";o.className="gn-pr";
@@ -3512,7 +3521,7 @@ function bkApply(data,mode){var ls=data.ls;try{
   if(B.scol)Object.keys(B.scol).forEach(function(k){if(!SCOL[k])SCOL[k]=safeCol(B.scol[k])});
   SYNC.armed=true;SYNC.lastJson="";saveNow()}
  bkSet("bklast",String(Date.now()));gnToast(TT("Backup restaurado."));setTimeout(function(){location.reload()},700)}catch(e){gnToast(TT("Não foi possível restaurar este backup."))}}
-async function bkAuto(force){if(bkGet("bkauto")!=="1"||BK.busy)return;var pw=bkGet("bkpw"),last=Number(bkGet("bkalast")||0);if(!pw)return;if(!force&&Date.now()-last<7*864e5)return;
+async function bkAuto(force){if(bkGet("bkauto")!=="1"||BK.busy)return;var pw=await bkPwGet(),last=Number(bkGet("bkalast")||0);if(!pw)return;if(!force&&Date.now()-last<7*864e5)return;
  BK.busy=true;try{var t=await bkMake(pw),w=await bkWrite(t,true);bkSet("bkalast",String(Date.now()));bkSet("bklast",String(Date.now()));var L=[];try{L=JSON.parse(bkGet("bkauris")||"[]")}catch(e){}if(w.uri)L.push(w.uri);
   var FS=gnPlg("FileSave");while(L.length>3){var u=L.shift();if(FS&&FS.remove){try{await FS.remove({uri:u})}catch(e){}}}bkSet("bkauris",JSON.stringify(L))}catch(e){}finally{BK.busy=false}}
 document.addEventListener("click",function(e){var b=e.target.closest("[data-bkx],[data-bkgo]");if(!b)return;e.stopPropagation();bkSet("bkrd",String(Date.now()));render();if(b.dataset.bkgo){bkPage();bkPw("make")}},true);
