@@ -1,0 +1,28 @@
+# Aviso mensal de versões novas das peças de fora (só avisa).
+# O GitHub abre UMA sugestão por mês para cada tipo de peça, com tudo junto. Ela fica parada:
+# não entra no main, não gera APK e não muda o app. A atualização de verdade é feita pelo
+# ramo "trava-pecas" (ver .github/workflows/gerar-trava.yml), que também refaz a trava Android,
+# e vira uma versão testada no celular como qualquer outra.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 1
+    groups:
+      pecas-do-app:
+        patterns: ["*"]
+    commit-message:
+      prefix: "Sugestão de atualização (peças do app)"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 1
+    groups:
+      ferramentas-do-build:
+        patterns: ["*"]
+    commit-message:
+      prefix: "Sugestão de atualização (ferramentas do build)"
