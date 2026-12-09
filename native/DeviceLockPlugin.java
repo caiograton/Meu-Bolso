@@ -71,15 +71,17 @@ public class DeviceLockPlugin extends Plugin {
     }
 
     /**
-     * Com o bloqueio do app ligado, esconde a prévia do app na lista de apps recentes e
-     * impede capturas e gravações de tela (FLAG_SECURE). A escolha fica guardada para
-     * valer já na próxima abertura, antes mesmo de a tela do app carregar.
+     * Esconde a prévia do app na lista de apps recentes e impede capturas, gravações e o
+     * compartilhamento da tela (FLAG_SECURE). "on" vale agora (a escolha "Bloquear prints da tela"
+     * ou uma tela com segredo aberta); "keep" é só a escolha da pessoa, guardada para valer já
+     * na próxima abertura, antes mesmo de a tela do app carregar.
      */
     @PluginMethod
     public void setSecure(final PluginCall call) {
         final boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
+        final boolean keep = Boolean.TRUE.equals(call.getBoolean("keep", on));
         getContext().getSharedPreferences("mb_sec", android.content.Context.MODE_PRIVATE)
-            .edit().putBoolean("secure", on).apply();
+            .edit().putBoolean("secure", keep).apply();
         final android.app.Activity activity = getActivity();
         if (activity != null) {
             activity.runOnUiThread(new Runnable() {
