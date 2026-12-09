@@ -72,6 +72,11 @@ jobs:
       - name: Numerar a versão dentro do app
         run: sed -i -e "s/__APP_VERSION__/${{ steps.ver.outputs.v }}/g" -e "s/__APP_BUILD__/test/g" www/index.html
 
+      # Tira comentários e espaços e troca os nomes internos por letras (os nomes globais ficam).
+      # Vem depois dos leitores e da numeração, e antes da CSP (que calcula o hash do código final).
+      - name: Compactar e embaralhar o código
+        run: node native/minify.cjs www/index.html
+
       - name: Política de segurança do app (CSP)
         run: node native/add-csp.cjs www/index.html
 

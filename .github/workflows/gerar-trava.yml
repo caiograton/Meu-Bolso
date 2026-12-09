@@ -22,7 +22,7 @@ jobs:
           node-version: 22
       - name: Montar a trava sem instalar nada
         run: |
-          rm -f package-lock.json
+          # Mantém as versões já travadas e só acrescenta/atualiza o que mudou no package.json.
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund
           node -e "const l=require('./package-lock.json');for(const k of Object.keys(l.packages).filter(k=>k.split('node_modules/').length===2&&!l.packages[k].dev||/node_modules\/(@capacitor|@fontsource|pdfjs-dist)/.test(k)))console.log(k.replace('node_modules/',''),l.packages[k].version)"
       - name: Guardar a trava neste mesmo ramo, para ser conferida

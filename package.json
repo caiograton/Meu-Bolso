@@ -19,6 +19,7 @@
     "@capacitor/assets": "4.0.0",
     "@capacitor/cli": "8.6.3",
     "@fontsource/bricolage-grotesque": "5.3.1",
+    "esbuild": "0.28.2",
     "pdfjs-dist": "6.2.108"
   }
 }
