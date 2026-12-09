@@ -98,6 +98,17 @@ jobs:
       - name: Sincronizar
         run: npx cap sync android
 
+      # Trava das bibliotecas Android: o Gradle confere a impressão digital (SHA-256) de cada biblioteca
+      # e plugin baixado, e a do próprio Gradle. Se algo não bater, o build para.
+      # Para atualizar, use o ramo "trava-pecas" (ver gerar-trava.yml), que gera native/gradle/.
+      - name: Conferir a impressão digital das bibliotecas Android
+        run: |
+          cp native/gradle/verification-metadata.xml android/gradle/verification-metadata.xml
+          read URL SHA < native/gradle/wrapper.sha256
+          ATUAL=$(grep '^distributionUrl=' android/gradle/wrapper/gradle-wrapper.properties | cut -d= -f2- | sed 's#\\:#:#g')
+          [ "$ATUAL" = "$URL" ] || { echo "O Gradle mudou ($ATUAL). Gere a trava de novo no ramo trava-pecas."; exit 1; }
+          echo "distributionSha256Sum=$SHA" >> android/gradle/wrapper/gradle-wrapper.properties
+
       - name: Compilar APK
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
