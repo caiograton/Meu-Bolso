@@ -1,0 +1,34 @@
+name: Gerar trava das peças (package-lock)
+
+# Atualizar as peças de fora (só com aprovação, como qualquer versão):
+# 1) criar o ramo "trava-pecas" a partir do main, com as novas versões no package.json;
+# 2) este fluxo monta o package-lock.json (versão exata + impressão digital de cada peça)
+#    e o guarda no próprio ramo; 3) conferir e levar o package.json + package-lock.json ao main.
+# Não roda no main e não gera APK.
+on:
+  push:
+    branches: [trava-pecas]
+
+permissions:
+  contents: write
+
+jobs:
+  trava:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Montar a trava sem instalar nada
+        run: |
+          rm -f package-lock.json
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          node -e "const l=require('./package-lock.json');for(const k of Object.keys(l.packages).filter(k=>k.split('node_modules/').length===2&&!l.packages[k].dev||/node_modules\/(@capacitor|@fontsource|pdfjs-dist)/.test(k)))console.log(k.replace('node_modules/',''),l.packages[k].version)"
+      - name: Guardar a trava neste mesmo ramo, para ser conferida
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f package-lock.json
+          git commit -m "Trava das peças gerada pelo GitHub (package-lock.json)" || echo "Nada mudou"
+          git push
