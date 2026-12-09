@@ -5,6 +5,7 @@ import android.content.ContentResolver;
 import android.content.ActivityNotFoundException;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
@@ -91,6 +92,7 @@ public class FileSavePlugin extends Plugin {
                 o.put("uri", f.getAbsolutePath());
             }
             o.put("name", name);
+            o.put("size", bytes.length);
             call.resolve(o);
         } catch (Exception e) {
             call.reject("fail");
@@ -116,6 +118,32 @@ public class FileSavePlugin extends Plugin {
         } catch (Exception e) {
             call.reject("fail");
         }
+    }
+
+    /** Confere se um arquivo que este app salvou em Downloads ainda existe; devolve nome, pasta e tamanho atuais (só consulta, não lê o conteúdo). */
+    @PluginMethod
+    public void check(PluginCall call) {
+        String u = call.getString("uri");
+        JSObject o = new JSObject();
+        o.put("ok", false);
+        try {
+            if (u != null && Build.VERSION.SDK_INT >= 29 && u.startsWith(MediaStore.Downloads.EXTERNAL_CONTENT_URI.toString())) {
+                String[] cols = {MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.RELATIVE_PATH, MediaStore.MediaColumns.SIZE};
+                try (Cursor c = getContext().getContentResolver().query(Uri.parse(u), cols, null, null, null)) {
+                    if (c != null && c.moveToFirst()) {
+                        o.put("ok", true); o.put("name", c.getString(0)); o.put("dir", c.getString(1)); o.put("size", c.getLong(2)); o.put("open", true);
+                    }
+                }
+            } else if (u != null && Build.VERSION.SDK_INT < 29) {
+                File f = new File(u), dl = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                if (f.isFile() && f.getCanonicalPath().startsWith(dl.getCanonicalPath())) {
+                    o.put("ok", true); o.put("name", f.getName()); o.put("dir", f.getParentFile().getName()); o.put("size", f.length());
+                }
+            }
+        } catch (Exception e) {
+            o.put("ok", false);
+        }
+        call.resolve(o);
     }
 
     /** Apaga um arquivo que este app salvou em Downloads (usado para manter só os últimos backups automáticos). */
