@@ -2389,7 +2389,7 @@ function exNative(){try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&
 function exFileSave(){try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.isPluginAvailable("FileSave"))}catch(e){return false}}
 function exB64(b){return new Promise(function(res){var r=new FileReader();r.onload=function(){res(String(r.result).split(",")[1])};r.readAsDataURL(b)})}
 /* --- janela de andamento do PDF --- */
-var DL={done:false,uri:"",open:false,f:null,t0:0};
+var DL={done:false,uri:"",open:false,f:null};
 var DLSP='<svg class="sp" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="22" fill="none" stroke="var(--line)" stroke-width="5"/><path d="M27 5a22 22 0 0 1 22 22" fill="none" stroke="var(--navy)" stroke-width="5" stroke-linecap="round"/></svg>';
 function dlWait(ms){return new Promise(function(r){setTimeout(r,ms)})}
 function dlHide(){clearTimeout(DL.gt);DL.done=false;Q("dlp").classList.remove("open")}
@@ -2397,7 +2397,7 @@ function dlProg(title,sub,pct,showPct){var c=Q("dlc");if(!c.querySelector(".bar"
  Q("dlh").textContent=title;Q("dls").textContent=sub;Q("dlb").style.width=pct+"%";Q("dlpc").textContent=showPct===false?"":pct+"%";Q("dlp").classList.add("open")}
 /* janela só se passar de 0,4 s (sem espera forçada); a leitura de PDF avisa página a página (IMPG) */
 function rdProg(sub){var t0=Date.now();window.IMPG=function(p,n){if(Date.now()-t0>400)dlProg(TF("Lendo página {p} de {n}",{p:p,n:n}),sub,Math.round(p/n*100))};return function(){window.IMPG=null;dlHide()}}
-async function dlGen(on){clearTimeout(DL.gt);if(on){DL.t0=Date.now();DL.gt=setTimeout(function(){dlProg(TT("Gerando o PDF…"),TT("Montando as páginas do extrato"),80,false)},400);return}
+async function dlGen(on){clearTimeout(DL.gt);if(on){DL.gt=setTimeout(function(){dlProg(TT("Gerando o PDF…"),TT("Montando as páginas do extrato"),80,false)},400);return}
  if(Q("dlp").classList.contains("open")){Q("dlb").style.width="100%";await dlWait(200)}dlHide()}
 async function dlSavePdf(f){DL.f=f;
  try{dlProg(TT("Preparando o arquivo…"),f.name,20);var b64=await exB64(f.blob);dlProg(TT("Salvando em Downloads…"),f.name,65);
@@ -2625,7 +2625,7 @@ function cxPill(s){if(!s)return"";if(s.lot)return'<small class="cxpill">'+esc(cx
 
 /* ---- Telas ---- */
 var CXI={bel:'<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/>',trf:'<path d="M8 4h8v4a4 4 0 0 1-8 0z"/><path d="M8 6H5.5a2.5 2.5 0 0 0 2.6 3M16 6h2.5a2.5 2.5 0 0 1-2.6 3"/><path d="M12 12v4M9 20h6M10 16h4v4h-4z"/>',lst:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".9"/><circle cx="4.5" cy="12" r=".9"/><circle cx="4.5" cy="18" r=".9"/>',chr:'<path d="M3.5 20h17"/><path d="M5 16l4.5-5 3.5 3 6-7"/><path d="M15.5 7H19v3.5"/>',wof:'<path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.3" r=".6"/><path d="M3 3l18 18"/>',up:'<path d="M12 14.6V4.6"/><path d="M8 8.6l4-4 4 4"/><path d="M5 13.4v3.9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3.9"/>',dn:'<path d="M12 4.6v10"/><path d="M8 10.6l4 4 4-4"/><path d="M5 13.4v3.9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3.9"/>',sw:'<path d="M5.4 10.2A6.9 6.9 0 0 1 17.6 6.4"/><path d="M18.1 2.8v3.9h-3.9"/><path d="M18.6 13.8a6.9 6.9 0 0 1-12.2 3.8"/><path d="M5.9 21.2v-3.9h3.9"/>'};
-function emBlk(ic,t,s){return'<div class="empty emb">'+cxIco(ic)+'<b>'+t+'</b>'+s+'</div>'}
+function emBlk(ic,t,s){return'<div class="empty emb">'+cxIco(ic)+'<b>'+esc(t)+'</b>'+esc(s)+'</div>'}
 function cxIco(k,hl){return'<svg class="cxxl'+(hl?' hl':'')+'" viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><rect class="b" x="1" y="1" width="46" height="46" rx="14"/><rect class="i" x="4.5" y="4.5" width="39" height="39" rx="10.5" fill="none" stroke-width=".8"/><g class="g" transform="translate(8.6 8.4) scale(1.3)" fill="none" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">'+CXI[k]+'</g></svg>'}
 var CXDIST="perto";
 function cxNat(n){return gnPlg(n)}
@@ -3478,7 +3478,7 @@ async function bkPwGet(){var v=bkGet("bkpw");if(!v)return null;
   if(v.indexOf(CFRP)===0){var P=gnPlg("DeviceLock");try{var r=P&&P.cofreDec?await P.cofreDec({c:v}):null;if(r&&typeof r.t==="string")return r.t}catch(e){}bkSet("bkauto","0");return null}
   var c=await cfrEnc(v);if(c)bkSet("bkpw",c);return v}
 function bkUnB64(b){var s=atob(b),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
-var BKSKIP={cotc:1,bkpw:1,bklast:1,bkauto:1,bkalast:1,bkauris:1,bkrd:1,plsim:1,plav:1,fuse:1};
+var BKSKIP={cotc:1,bkpw:1,bklast:1,bkauto:1,bkalast:1,bkauris:1,bkrd:1,plsim:1,plav:1,fuse:1,mb_exs:1,hpn:1};
 function bkSnap(){var o={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!BKSKIP[k])o[k]=localStorage.getItem(k)}}catch(e){}return o}
 async function bkKey(pw,salt,it){var km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:it,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
 async function bkMake(pw){try{saveNow()}catch(e){}var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),it=310000,key=await bkKey(pw,salt,it);
@@ -5079,7 +5079,7 @@ setTimeout(function(){try{auInit()}catch(e){}},1200);
 /* ===== Ajudar o desenvolvedor: envio com um toque pelo Formulário Google do criador do Sigillum =====
    Vai só a forma (extrato ou aviso), com valores e nomes cobertos. Sem internet, o pedido fica guardado neste
    celular e termina sozinho quando a conexão voltar; isso só acontece depois de a pessoa concordar e tocar em Enviar. */
-var HP_FORM={url:"https://docs.google.com/forms/d/e/1FAIpQLSfjSteLnuJyWLsIBs4hOfiBeu4ow9D27rh3Bn-J-tMhW5ebGA/formResponse",field:"entry.1311672940",tipo:"entry.912562697"}; /* preencher com o endereço formResponse e o campo do formulário (entry.123…) */
+var HP_FORM={url:"",field:"",tipo:""}; /* o endereço do formulário entra só na compilação, vindo do repositório privado (suporte.json); sem ele, o envio vai por e-mail */
 function hpQ(){try{var a=JSON.parse(localStorage.getItem("hpq")||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
 function hpQSet(a){try{localStorage.setItem("hpq",JSON.stringify(a.slice(-30)))}catch(e){}}
 async function hpPost(pl){if(!HP_FORM.url||!HP_FORM.field)throw"nocfg";if(navigator.onLine===false)throw"off";
@@ -5090,7 +5090,7 @@ function hpThanks(){qzOv('<div class="sl">'+sealSvg("hpthx")+'</div><h4 style="m
 async function hpMail(pl){var subj=(pl.tipo==="formato-aviso"?"Formato de aviso":"Layout de extrato")+" - Sigillum"+(pl.banco?" - "+pl.banco:""),body=JSON.stringify(pl,null,1),P=gnPlg("Perms");
  if(P&&P.openMail){await P.openMail({to:SUPPORT_MAIL,subject:subj,body:body});return}
  location.href="mailto:"+SUPPORT_MAIL+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(body)}
-async function hpSend(pl,ok){var d=new Date().toDateString(),n=JSON.parse(localStorage.getItem("hpn")||"{}");if(n.d!==d)n={d:d,c:0};if(n.c>=8){gnToast(TT("Limite de envios de hoje atingido. Tente amanhã."));return}n.c++;localStorage.setItem("hpn",JSON.stringify(n));
+async function hpSend(pl,ok){var d=new Date().toDateString(),n;try{n=JSON.parse(localStorage.getItem("hpn"))||{}}catch(x){n={}}if(n.d!==d)n={d:d,c:0};if(n.c>=8){gnToast(TT("Limite de envios de hoje atingido. Tente amanhã."));return}n.c++;localStorage.setItem("hpn",JSON.stringify(n));
  try{await hpPost(pl);(ok||hpThanks)()}
  catch(e){if(e==="nocfg"){try{await hpMail(pl);hpThanks()}catch(x){gnToast(TT("Nenhum app de e-mail encontrado neste celular."))}return}
   var q=hpQ();q.push({pl:pl,at:Date.now()});hpQSet(q);try{avBadge()}catch(x){}gnToast(TT("Envio lacrado e guardado. Ele segue sozinho quando a conexão voltar."))}}

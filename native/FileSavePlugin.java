@@ -99,17 +99,32 @@ public class FileSavePlugin extends Plugin {
         }
     }
 
+    /** Só aceita o endereço de um arquivo de Downloads (content://media/<volume>/downloads/<número>), conferido parte por parte, não só pelo começo do texto. */
+    private static Uri dlUri(String u) {
+        if (u == null || Build.VERSION.SDK_INT < 29) return null;
+        Uri x = Uri.parse(u);
+        java.util.List<String> a = x.getPathSegments();
+        return "content".equals(x.getScheme()) && MediaStore.AUTHORITY.equals(x.getAuthority()) && a.size() == 3 && "downloads".equals(a.get(1)) && a.get(2).matches("\\d+") ? x : null;
+    }
+
+    /** Android 9 ou mais antigo: só um arquivo de dentro da pasta Downloads (não aceita "Download2" nem "../"). */
+    private static File dlFile(String u) throws java.io.IOException {
+        if (u == null || Build.VERSION.SDK_INT >= 29) return null;
+        File f = new File(u);
+        return f.getCanonicalPath().startsWith(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).getCanonicalPath() + File.separator) ? f : null;
+    }
+
     /** Abre no leitor de PDF um arquivo que este app acabou de salvar em Downloads (Android 10 ou mais novo). */
     @PluginMethod
     public void open(PluginCall call) {
-        String u = call.getString("uri");
-        if (u == null || Build.VERSION.SDK_INT < 29 || !u.startsWith(MediaStore.Downloads.EXTERNAL_CONTENT_URI.toString())) {
+        Uri x = dlUri(call.getString("uri"));
+        if (x == null) {
             call.reject("args");
             return;
         }
         try {
             Intent i = new Intent(Intent.ACTION_VIEW);
-            i.setDataAndType(Uri.parse(u), "application/pdf");
+            i.setDataAndType(x, "application/pdf");
             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
             getContext().startActivity(i);
             call.resolve();
@@ -123,22 +138,20 @@ public class FileSavePlugin extends Plugin {
     /** Confere se um arquivo que este app salvou em Downloads ainda existe; devolve nome, pasta e tamanho atuais (só consulta, não lê o conteúdo). */
     @PluginMethod
     public void check(PluginCall call) {
-        String u = call.getString("uri");
         JSObject o = new JSObject();
         o.put("ok", false);
         try {
-            if (u != null && Build.VERSION.SDK_INT >= 29 && u.startsWith(MediaStore.Downloads.EXTERNAL_CONTENT_URI.toString())) {
+            Uri x = dlUri(call.getString("uri"));
+            File f = dlFile(call.getString("uri"));
+            if (x != null) {
                 String[] cols = {MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.RELATIVE_PATH, MediaStore.MediaColumns.SIZE};
-                try (Cursor c = getContext().getContentResolver().query(Uri.parse(u), cols, null, null, null)) {
+                try (Cursor c = getContext().getContentResolver().query(x, cols, null, null, null)) {
                     if (c != null && c.moveToFirst()) {
                         o.put("ok", true); o.put("name", c.getString(0)); o.put("dir", c.getString(1)); o.put("size", c.getLong(2)); o.put("open", true);
                     }
                 }
-            } else if (u != null && Build.VERSION.SDK_INT < 29) {
-                File f = new File(u), dl = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-                if (f.isFile() && f.getCanonicalPath().startsWith(dl.getCanonicalPath())) {
-                    o.put("ok", true); o.put("name", f.getName()); o.put("dir", f.getParentFile().getName()); o.put("size", f.length());
-                }
+            } else if (f != null && f.isFile()) {
+                o.put("ok", true); o.put("name", f.getName()); o.put("dir", f.getParentFile().getName()); o.put("size", f.length());
             }
         } catch (Exception e) {
             o.put("ok", false);
@@ -149,18 +162,12 @@ public class FileSavePlugin extends Plugin {
     /** Apaga um arquivo que este app salvou em Downloads (usado para manter só os últimos backups automáticos). */
     @PluginMethod
     public void remove(PluginCall call) {
-        String u = call.getString("uri");
-        if (u == null) { call.reject("args"); return; }
         try {
-            if (Build.VERSION.SDK_INT >= 29) {
-                if (!u.startsWith(MediaStore.Downloads.EXTERNAL_CONTENT_URI.toString())) { call.reject("args"); return; }
-                getContext().getContentResolver().delete(Uri.parse(u), null, null);
-            } else {
-                File f = new File(u);
-                File dl = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-                if (!f.getCanonicalPath().startsWith(dl.getCanonicalPath())) { call.reject("args"); return; }
-                f.delete();
-            }
+            Uri x = dlUri(call.getString("uri"));
+            File f = dlFile(call.getString("uri"));
+            if (x != null) getContext().getContentResolver().delete(x, null, null);
+            else if (f != null) f.delete();
+            else { call.reject("args"); return; }
             call.resolve();
         } catch (Exception e) {
             call.reject("fail");
