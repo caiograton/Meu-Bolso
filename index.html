@@ -3492,7 +3492,7 @@ async function bkPwGet(){var v=bkGet("bkpw");if(!v)return null;
   if(v.indexOf(CFRP)===0){var P=gnPlg("DeviceLock");try{var r=P&&P.cofreDec?await P.cofreDec({c:v}):null;if(r&&typeof r.t==="string")return r.t}catch(e){}bkSet("bkauto","0");return null}
   var c=await cfrEnc(v);if(c)bkSet("bkpw",c);return v}
 function bkUnB64(b){var s=atob(b),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
-var BKSKIP={cotc:1,bkpw:1,bklast:1,bkauto:1,bkalast:1,bkauris:1,bkrd:1,plsim:1,plav:1,fuse:1,mb_exs:1,hpn:1};
+var BKSKIP={cotc:1,bkpw:1,bklast:1,bkauto:1,bkalast:1,bkauris:1,bkrd:1,plsim:1,plav:1,fuse:1,mb_exs:1,hpn:1,hpq:1};
 function bkSnap(){var o={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!BKSKIP[k])o[k]=localStorage.getItem(k)}}catch(e){}return o}
 async function bkKey(pw,salt,it){var km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:it,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
 async function bkMake(pw){try{saveNow()}catch(e){}var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),it=310000,key=await bkKey(pw,salt,it);
