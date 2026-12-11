@@ -227,7 +227,7 @@ nav button[aria-selected="true"]{opacity:1;background:rgba(255,255,255,.10);box-
 .seg button{padding:9px;border-radius:9px;font-weight:600;color:var(--muted)}
 .seg button.on{background:var(--navy);color:#fff}#tE.on,#imrte.on,#arte.on,.seg [data-tmode="e"].on{background:var(--rec)}
 .seg button.on.s{background:var(--desp);color:#fff}
-#bg .sheet{clip-path:inset(0 round 22px 22px 0 0)}#bg .lchd{position:sticky;top:-18px;margin:-18px -18px 0;padding:18px 18px 0;background:var(--bg);z-index:3;border-radius:22px 22px 0 0}#bg .lcft{position:sticky;bottom:calc(-18px - var(--sb));margin:0 -18px calc(-18px - var(--sb));padding:6px 18px calc(18px + var(--sb));background:var(--bg);z-index:3}
+#bg .sheet{clip-path:inset(0 round 22px 22px 0 0)}#bg .sheet{padding-top:0}#bg .lchd{position:sticky;top:0;margin:0 -18px;padding:18px 18px 0;background:var(--bg);z-index:3;border-radius:22px 22px 0 0}#bg .lcft{position:sticky;bottom:calc(-18px - var(--sb));margin:0 -18px calc(-18px - var(--sb));padding:6px 18px calc(18px + var(--sb));background:var(--bg);z-index:3}
 label{display:block;font-size:calc(13px*var(--fs));color:var(--muted);margin:10px 0 4px}
 input[type=number],input[type=text],input[type=date],input[type=month],select{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit}
 .chk{display:flex;align-items:center;gap:8px;margin:14px 0;color:var(--text);font-size:calc(14px*var(--fs))}
@@ -7064,12 +7064,12 @@ function k94Menu(bid,anc){var b=kBuy(bid);if(!b)return;kX("kcmn");var L=k94Left(
 /* fim da rolagem: empurrar para cima depois do fim estica um pouco e volta (só na ponta de baixo) */
 (function(){var S=null,y0=null,x0=0,k=0,L=[],H=0;/* folha que sobe de baixo: estica para cima (a base fica no lugar) */
  function box(t){for(var e=t;e&&e.nodeType===1;e=e.parentElement){var o=getComputedStyle(e).overflowY;if((o==="auto"||o==="scroll")&&(e.scrollHeight>e.clientHeight+1||e.classList.contains("sheet")))return e}return null}
- function set(v){if(H){S.style.height=v?(H+v)+"px":S.h1;S.style.maxHeight=v?"none":S.m1;return}L.forEach(function(c){c.style.transform=v?c.t0+" translateY("+(-v)+"px)":c.t0})}
+ function set(v){if(H){S.style.height=v?(H+v)+"px":S.h1;S.style.maxHeight=v?"none":S.m1;S.style.paddingBottom=v?(S.pb+v)+"px":S.p1;S.scrollTop=S.st;return}L.forEach(function(c){c.style.transform=v?c.t0+" translateY("+(-v)+"px)":c.t0})}
  document.addEventListener("touchstart",function(e){S=e.touches.length===1&&!RM()&&!e.target.closest("textarea")?box(e.target):null;y0=null;k=0},{passive:true});
  document.addEventListener("touchmove",function(e){if(!S)return;var p=e.touches[0];if(S.scrollTop+S.clientHeight<S.scrollHeight-1){y0=null;return}
-  if(y0===null){y0=p.clientY;x0=p.clientX;H=S.classList.contains("sheet")?S.offsetHeight:0;S.h1=S.style.height;S.m1=S.style.maxHeight;L=H?[]:[].filter.call(S.children,function(c){var q=getComputedStyle(c).position;c.t0=c.style.transform;return q!=="sticky"&&q!=="fixed"});return}
+  if(y0===null){y0=p.clientY;x0=p.clientX;H=S.classList.contains("sheet")?S.offsetHeight:0;S.h1=S.style.height;S.m1=S.style.maxHeight;S.p1=S.style.paddingBottom;S.pb=parseFloat(getComputedStyle(S).paddingBottom)||0;S.st=S.scrollTop;L=H?[]:[].filter.call(S.children,function(c){var q=getComputedStyle(c).position;c.t0=c.style.transform;return q!=="sticky"&&q!=="fixed"});return}
   var d=y0-p.clientY;if(d<=0||Math.abs(p.clientX-x0)>d){if(k){k=0;set(0)}return}k=Math.min(64,d*.35);set(k)},{passive:true});
- function end(){if(k){var v=k,E={duration:320,easing:"cubic-bezier(.33,1,.68,1)"};if(H)S.animate([{height:(H+v)+"px",maxHeight:"none"},{height:H+"px",maxHeight:"none"}],E);else L.forEach(function(c){c.animate([{transform:c.t0+" translateY("+(-v)+"px)"},{transform:c.t0||"none"}],E)});set(0)}S=null;k=0;H=0}
+ function end(){if(k){var v=k,E={duration:320,easing:"cubic-bezier(.33,1,.68,1)"};if(H)S.animate([{height:(H+v)+"px",maxHeight:"none",paddingBottom:(S.pb+v)+"px"},{height:H+"px",maxHeight:"none",paddingBottom:S.pb+"px"}],E);else L.forEach(function(c){c.animate([{transform:c.t0+" translateY("+(-v)+"px)"},{transform:c.t0||"none"}],E)});set(0)}S=null;k=0;H=0}
  document.addEventListener("touchend",end,{passive:true});document.addEventListener("touchcancel",end,{passive:true})})();
 /* novo lançamento: o cartão fica na altura da Entrada (na Saída os campos rolam) e deslizar para o lado troca Saída e Entrada */
 (function(){var sh=document.querySelector("#bg .sheet"),sg=Q("tS").parentNode,_st=setType,x0,y0,dx,P,on,cs,ce;
