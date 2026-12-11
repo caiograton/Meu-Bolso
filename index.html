@@ -227,7 +227,7 @@ nav button[aria-selected="true"]{opacity:1;background:rgba(255,255,255,.10);box-
 .seg button{padding:9px;border-radius:9px;font-weight:600;color:var(--muted)}
 .seg button.on{background:var(--navy);color:#fff}#tE.on,#imrte.on,#arte.on,.seg [data-tmode="e"].on{background:var(--rec)}
 .seg button.on.s{background:var(--desp);color:#fff}
-#bg .sheet{clip-path:inset(0 round 22px 22px 0 0)}#bg .sheet{padding-top:0}#bg .lchd{position:sticky;top:0;margin:0 -18px;padding:18px 18px 0;background:var(--bg);z-index:3;border-radius:22px 22px 0 0}#bg .lcft{position:sticky;bottom:calc(-18px - var(--sb));margin:0 -18px calc(-18px - var(--sb));padding:6px 18px calc(18px + var(--sb));background:var(--bg);z-index:3}
+#bg .sheet{clip-path:inset(0 round 22px 22px 0 0);background:linear-gradient(transparent 22px,var(--bg) 22px)}#bg .segpill,#bg .segpill>div{will-change:auto!important}#bg .sheet{padding-top:0}#bg .lchd{position:sticky;top:0;margin:0 -18px;padding:18px 18px 0;background:var(--bg);z-index:3;border-radius:22px 22px 0 0}#bg .lcft{position:sticky;bottom:calc(-18px - var(--sb));margin:0 -18px calc(-18px - var(--sb));padding:6px 18px calc(18px + var(--sb));background:var(--bg);z-index:3}
 label{display:block;font-size:calc(13px*var(--fs));color:var(--muted);margin:10px 0 4px}
 input[type=number],input[type=text],input[type=date],input[type=month],select{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit}
 .chk{display:flex;align-items:center;gap:8px;margin:14px 0;color:var(--text);font-size:calc(14px*var(--fs))}
@@ -7081,8 +7081,11 @@ function k94Menu(bid,anc){var b=kBuy(bid);if(!b)return;kX("kcmn");var L=k94Left(
   if(!P){if(Math.abs(dx)<12)return;if(Math.abs(dy)>Math.abs(dx)){on=false;return}cs=bg("tS","on s");ce=bg("tE","on");P=segPillN(sg);if(!P){on=false;return}}
   var f=Math.max(0,Math.min(1,P.i0-dx/P.b[0].offsetWidth));P.set(f);P.d.style.background="color-mix(in srgb,"+ce+" "+Math.round(f*100)+"%,"+cs+")"},{passive:true});
  sh.addEventListener("touchend",function(){if(!on||!P){on=false;return}on=false;var R=P,i=R.i0+(dx<0?1:-1),ok=Math.abs(dx)>=60;P=null;
-  if(!ok||i<0||i>1){R.anim(R.i0,200,function(){R.done(R.i0)});if(ok)sg.animate([{transform:"none"},{transform:"translateX("+(dx<0?-10:10)+"px)"},{transform:"none"}],{duration:240,easing:"ease-out"});return}
-  R.d.style.background=i?ce:cs;R.anim(i,200,function(){setType(i?"e":"s");R.done(i)})},{passive:true})})();
+  /* movimentos feitos quadro a quadro (sem camadas à parte): assim o Android não perde os cantos arredondados do cartão */
+  var p0=R.p;function go(to,cb){tw(200,function(k){R.set(p0+(to-p0)*k)},cb)}
+  if(!ok||i<0||i>1){go(R.i0,function(){R.done(R.i0)});if(ok){var b=dx<0?-10:10;tw(240,function(k){sg.style.transform=k<1?"translateX("+(b*Math.sin(k*Math.PI))+"px)":""})}return}
+  R.d.style.background=i?ce:cs;go(i,function(){setType(i?"e":"s");R.done(i)})},{passive:true});
+ function tw(ms,f,cb){var t0=0;requestAnimationFrame(function st(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/ms);f(1-Math.pow(1-k,3));if(k<1)requestAnimationFrame(st);else if(cb)cb()})}})();
 
 /* os textos acrescentados no fim também valem para o que já está na tela */try{trAll()}catch(e){}
 </script>
