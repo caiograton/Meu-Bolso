@@ -7074,7 +7074,7 @@ function k94Menu(bid,anc){var b=kBuy(bid);if(!b)return;kX("kcmn");var L=k94Left(
 /* novo lançamento: o cartão fica na altura da Entrada (na Saída os campos rolam) e deslizar para o lado troca Saída e Entrada */
 (function(){var sh=document.querySelector("#bg .sheet"),sg=Q("tS").parentNode,_st=setType,x0,y0,dx,P,on,cs,ce;
  function fix(){sh.style.height="";if(type!=="s"||!sh.offsetParent)return;var a=Q("fcwrap"),b=Q("kcpw"),ha=a.hidden,hb=b&&b.hidden;a.hidden=true;if(b)b.hidden=true;var h=sh.offsetHeight;a.hidden=ha;if(b)b.hidden=hb;sh.style.height=h+"px"}
- setType=function(){var r=_st.apply(this,arguments);requestAnimationFrame(fix);return r};
+ setType=function(){var r=_st.apply(this,arguments);if(sh.offsetParent)fix();else requestAnimationFrame(fix);return r};/* na hora: sem um quadro na altura errada (o "pulo" ao ir para a Saída) */
  function bg(id,c){var b=Q(id),k=b.className;b.className=c;var v=getComputedStyle(b).backgroundColor;b.className=k;return v}
  sh.addEventListener("touchstart",function(e){on=e.touches.length===1&&!RM()&&e.target!==document.activeElement&&!e.target.closest("textarea,.olist,#fper");if(!on)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;P=null},{passive:true});
  sh.addEventListener("touchmove",function(e){if(!on)return;dx=e.touches[0].clientX-x0;var dy=e.touches[0].clientY-y0;
