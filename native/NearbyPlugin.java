@@ -1,12 +1,19 @@
 package com.caiograton.meubolso;
 
 import android.Manifest;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothManager;
+import android.content.Context;
+import android.content.Intent;
+import android.provider.Settings;
+import androidx.activity.result.ActivityResult;
 import android.os.Build;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
@@ -88,6 +95,50 @@ public class NearbyPlugin extends Plugin {
     @PermissionCallback
     private void permCb(PluginCall call) {
         check(call);
+    }
+
+    private boolean btOn() {
+        try {
+            BluetoothManager m = (BluetoothManager) getContext().getSystemService(Context.BLUETOOTH_SERVICE);
+            BluetoothAdapter a = m == null ? null : m.getAdapter();
+            return a != null && a.isEnabled();
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** O Bluetooth está ligado? (a troca por perto não funciona sem ele) */
+    @PluginMethod
+    public void bt(PluginCall call) {
+        JSObject o = new JSObject();
+        o.put("on", btOn());
+        call.resolve(o);
+    }
+
+    /**
+     * Pede ao Android para ligar o Bluetooth: a pessoa confirma na janela do
+     * próprio sistema. Sem essa janela, abre as configurações de Bluetooth.
+     */
+    @PluginMethod
+    public void btEnable(PluginCall call) {
+        if (btOn()) { bt(call); return; }
+        try {
+            startActivityForResult(call, new Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE), "btCb");
+        } catch (Exception e) {
+            try {
+                Intent i = new Intent(Settings.ACTION_BLUETOOTH_SETTINGS);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(i);
+            } catch (Exception ignored) { }
+            JSObject o = new JSObject();
+            o.put("on", false);
+            call.resolve(o);
+        }
+    }
+
+    @ActivityCallback
+    private void btCb(PluginCall call, ActivityResult r) {
+        bt(call);
     }
 
     private final PayloadCallback payloadCb = new PayloadCallback() {
