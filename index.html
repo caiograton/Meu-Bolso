@@ -5069,21 +5069,22 @@ function setTgl2(b,v){b.setAttribute("aria-checked",String(!!v))}
 /* traz os avisos guardados pelo Android e vira lançamentos */
 /* cria o lançamento automático (com regra de categoria, cotação e checagem de duplicado). Devolve 1 se entrou, 0 se não. */
 async function auMake(pkg,x,w){var when=new Date(Number(w)||Date.now()),cu=x.cur&&x.cur!==moeda?x.cur:null;
- var dup=entries.filter(function(e){return e.au&&e.t===x.t&&Math.abs((e.au.w||0)-when.getTime())<3*60000&&Math.abs(e.val-x.amt)<0.005&&(e.cc||null)===cu})[0];
+ var dup=entries.filter(function(e){return e.au&&e.t===x.t&&Math.abs((e.au.w||0)-when.getTime())<3*60000&&Math.abs(e.val-x.amt)<0.005&&(e.cc||null)===cu&&(e.au.p!==pkg||!x.nk||e.au.k===x.nk||e.au.f!==x.fh)})[0];
  if(dup){if(!dup.desc&&x.desc)dup.desc=x.desc;return 0}
  var desc=x.desc||auName(pkg)||TT("Compra"),ru=imRuleFor(desc,x.t),rate=1;
  if(cu){try{rate=await imRate(cu,exIso(when))}catch(e){rate=null}}
- var e={id:nid++,t:x.t,cat:x.t==="e"?"":(ru?ru.cat:""),sub:ru?ru.sub:"",desc:String(desc).slice(0,60),val:x.amt,goal:"",cc:cu,rate:rate||1,y:when.getFullYear(),m:when.getMonth(),day:when.getDate(),tm:String(when.getHours()).padStart(2,"0")+":"+String(when.getMinutes()).padStart(2,"0"),qk:1,au:{p:pkg,w:when.getTime()}};
+ var e={id:nid++,t:x.t,cat:x.t==="e"?"":(ru?ru.cat:""),sub:ru?ru.sub:"",desc:String(desc).slice(0,60),val:x.amt,goal:"",cc:cu,rate:rate||1,y:when.getFullYear(),m:when.getMonth(),day:when.getDate(),tm:String(when.getHours()).padStart(2,"0")+":"+String(when.getMinutes()).padStart(2,"0"),qk:1,au:{p:pkg,w:when.getTime(),k:x.nk,f:x.fh}};
  if(cu&&!rate)e.au.rt=1;e.au.tr=!!x.tr;entries.push(e);return auPair(e)==="own"?-1:1}
 async function auPull(){var P=auPlg();if(!P||AUBUSY)return;AUBUSY=true;try{
  if(!auActive()){await auConfig();return}
  var r=await P.pull(),L=(r&&r.items)||[],add=0,np=0;
  for(var k=0;k<L.length;k++){var it=L[k];if(!it||AUS.seen.indexOf(it.key)>=0)continue;AUS.seen.push(it.key);if((AUS.apps||[]).indexOf(it.pkg)<0)continue;
   var x=null;try{x=auLer(it.pkg,it.title,it.text)}catch(e){}if(!x||!(x.amt>0))continue;
-  var fk=it.pkg+"|"+x.f.t+"|"+x.f.x;
+  var fk=it.pkg+"|"+x.f.t+"|"+x.f.x;(x.alt||[]).some(function(a){if(a.cur===moeda&&x.cur!==moeda){x.amt=a.amt;x.cur=moeda;return true}});x.nk=auH(String(it.key).replace(/\|\d+$/,""));x.fh=auH(fk);
   /* formato que o motor não conhece e que não foi confirmado neste celular: fica de fora até a pessoa conferir */
-  if(!x.k&&(AUS.ign||[]).indexOf(fk)>=0)continue;/*v0288: marcado como "não é um lançamento"*/if(!x.k&&AUS.fmt.indexOf(fk)<0){AUS.pend.push({id:"np"+Date.now().toString(36)+k,pkg:it.pkg,fk:fk,f:x.f,x:{amt:x.amt,cur:x.cur,desc:x.desc,t:x.t,tr:!!x.tr},w:Number(it.when)||Date.now(),title:String(it.title||"").slice(0,200),text:String(it.text||"").slice(0,600)});AUS.pend=AUS.pend.slice(-50);np++;continue}
+  if(!x.k&&(AUS.ign||[]).indexOf(fk)>=0)continue;/*v0288: marcado como "não é um lançamento"*/if(!x.k&&AUS.fmt.indexOf(fk)<0){AUS.pend.push({id:"np"+Date.now().toString(36)+k,pkg:it.pkg,fk:fk,f:x.f,x:{amt:x.amt,cur:x.cur,desc:x.desc,t:x.t,tr:!!x.tr,nk:x.nk,fh:x.fh},w:Number(it.when)||Date.now(),title:String(it.title||"").slice(0,200),text:String(it.text||"").slice(0,600)});AUS.pend=AUS.pend.slice(-50);np++;continue}
   add+=await auMake(it.pkg,x,it.when)}
+ if(L.length)try{await P.ack({key:L[L.length-1].key})}catch(e){}
  if(add>0||np){render();saveSoon()}
  if(!document.hidden){if(add>0)gnToast(add===1?TT("1 lançamento entrou sozinho."):TF("{n} lançamentos entraram sozinhos.",{n:add}));else if(np)gnToast(TT("Novo lançamento automático para conferir no sino."))}
  if(np){try{avBadge()}catch(e){}}
@@ -5093,6 +5094,7 @@ async function auPull(){var P=auPlg();if(!P||AUBUSY)return;AUBUSY=true;try{
  if(rt.length){render();saveSoon()}
 }catch(e){}finally{AUBUSY=false}}
 /* movimentação entre as contas da própria pessoa: mesmo valor saindo de um banco marcado e entrando em outro, em até 30 minutos */
+function auH(s){for(var h=0,i=0;i<s.length;i++)h=h*31+s.charCodeAt(i)|0;return h.toString(36)}
 function auPairKey(a,b){return[a,b].sort().join("|")}
 function auPair(e){var c=entries.filter(function(o){return o!==e&&o.au&&!o.au.tp&&o.au.p!==e.au.p&&o.t!==e.t&&Math.abs(o.val-e.val)<0.005&&(o.cc||null)===(e.cc||null)&&Math.abs((o.au.w||0)-e.au.w)<=30*60000})[0];if(!c)return"";
  if(AUS.own.indexOf(auPairKey(e.au.p,c.au.p))>=0){[e,c].forEach(function(x){var i=entries.indexOf(x);if(i>=0)entries.splice(i,1)});return"own"}

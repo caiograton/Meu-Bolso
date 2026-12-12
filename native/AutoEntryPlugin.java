@@ -91,15 +91,24 @@ public class AutoEntryPlugin extends Plugin {
         call.resolve(r);
     }
 
-    /** Entrega os avisos guardados e esvazia a fila. */
+    /** Entrega os avisos guardados (a fila só esvazia com ack, depois de o app ler). */
     @PluginMethod
     public void pull(PluginCall call) {
         try {
-            JSONArray q = NotifReaderService.take(getContext());
             JSObject r = new JSObject();
-            r.put("items", new JSArray(q.toString()));
+            r.put("items", new JSArray(NotifReaderService.peek(getContext()).toString()));
             call.resolve(r);
         } catch (Exception e) { call.reject("pull"); }
+    }
+
+    /** O app terminou de ler até o aviso com esta marca. */
+    @PluginMethod
+    public void ack(PluginCall call) {
+        try {
+            String k = call.getString("key");
+            if (k != null) NotifReaderService.ack(getContext(), k);
+            call.resolve();
+        } catch (Exception e) { call.reject("ack"); }
     }
 
     /** Diz quais destes apps estão instalados (os pacotes ficam declarados no manifesto, em queries). */
