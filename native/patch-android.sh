@@ -418,6 +418,10 @@ if ! grep -q "QuickWidgetConfigActivity" "$MANIFEST"; then
   sed -i '0,/<\/application>/s//    <activity android:name="com.caiograton.meubolso.QuickWidgetConfigActivity" android:exported="true" android:label="Sigillum" android:theme="@style\/AppTheme.NoActionBar">\n            <intent-filter>\n                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" \/>\n            <\/intent-filter>\n        <\/activity>\n    <\/application>/' "$MANIFEST"
 fi
 grep -q "QuickWidgetConfigActivity" "$MANIFEST" || { echo "Não foi possível registrar a tela do widget"; exit 1; }
+# Backup do Sigillum: tocar no arquivo (WhatsApp, Drive, Arquivos) ou compartilhar para o app abre a janela da senha.
+# Tipo próprio do backup e "arquivo genérico", que é como muitos apps entregam o .sgl.
+grep -q "vnd.sigillum.backup" "$MANIFEST" || perl -0pi -e 's#(<category android:name="android.intent.category.LAUNCHER" />\s*</intent-filter>)#$1\n            <intent-filter>\n                <action android:name="android.intent.action.VIEW" />\n                <action android:name="android.intent.action.SEND" />\n                <category android:name="android.intent.category.DEFAULT" />\n                <data android:mimeType="application/vnd.sigillum.backup" />\n                <data android:mimeType="application/octet-stream" />\n            </intent-filter>#' "$MANIFEST"
+grep -q "vnd.sigillum.backup" "$MANIFEST" || { echo "Não foi possível registrar a abertura do backup"; exit 1; }
 # O app fica sempre em pé (retrato), no celular e na tela do widget
 grep -q 'screenOrientation="portrait"' "$MANIFEST" || sed -i -E 's/(android:name="[^"]*MainActivity")/\1 android:screenOrientation="portrait"/' "$MANIFEST"
 sed -i -E 's/(android:name="com\.caiograton\.meubolso\.QuickWidgetConfigActivity")( android:exported)/\1 android:screenOrientation="portrait"\2/' "$MANIFEST"

@@ -19,19 +19,58 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
+import androidx.core.content.FileProvider;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
  * Salva um arquivo de verdade na pasta Downloads do aparelho (sem abrir o menu de compartilhar).
  * Android 10 ou mais novo: MediaStore (não precisa de permissão). Mais antigo: pasta pública + permissão de gravação.
+ * Também recebe o backup aberto de fora (tocar no arquivo no WhatsApp/Drive/Arquivos ou compartilhar para o app)
+ * e envia o backup com o tipo próprio, para outros apps saberem que é do Sigillum.
  */
 @CapacitorPlugin(
     name = "FileSave",
     permissions = { @Permission(alias = "storage", strings = { Manifest.permission.WRITE_EXTERNAL_STORAGE }) }
 )
 public class FileSavePlugin extends Plugin {
+    static final String BK = "application/vnd.sigillum.backup";
+
+    @Override
+    public void load() {
+        recebido(getActivity().getIntent());
+    }
+
+    @Override
+    protected void handleOnNewIntent(Intent i) {
+        recebido(i);
+    }
+
+    /** Lê uma vez (até 25 MB) só o arquivo que a pessoa escolheu abrir com o app; o endereço não é guardado. O app confere se é backup e pede a senha. */
+    private void recebido(Intent i) {
+        if (i == null) return;
+        Uri u = Intent.ACTION_VIEW.equals(i.getAction()) ? i.getData() : Intent.ACTION_SEND.equals(i.getAction()) ? (Uri) i.getParcelableExtra(Intent.EXTRA_STREAM) : null;
+        if (u == null || !"content".equals(u.getScheme())) return;
+        i.setAction(null);
+        new Thread(() -> {
+            JSObject r = new JSObject();
+            try (InputStream in = getContext().getContentResolver().openInputStream(u)) {
+                ByteArrayOutputStream b = new ByteArrayOutputStream();
+                byte[] k = new byte[65536];
+                for (int n; in != null && (n = in.read(k)) > 0; ) {
+                    b.write(k, 0, n);
+                    if (b.size() > 25 << 20) throw new java.io.IOException("grande");
+                }
+                r.put("t", b.toString("UTF-8"));
+            } catch (Exception e) {
+                r.put("t", "");
+            }
+            notifyListeners("backup", r, true);
+        }).start();
+    }
 
     @PluginMethod
     public void save(PluginCall call) {
@@ -57,7 +96,7 @@ public class FileSavePlugin extends Plugin {
         if (name.length() > 120) name = name.substring(name.length() - 120);
         if (name.isEmpty()) name = "arquivo";
         String mime = call.getString("mime", "application/octet-stream");
-        if (!mime.matches("application/pdf|image/jpeg|image/png|text/csv|application/json|text/plain")) mime = "application/octet-stream";
+        if (!mime.matches("application/pdf|image/jpeg|image/png|text/csv|application/json|text/plain|application/vnd\\.sigillum\\.backup")) mime = "application/octet-stream";
         String b64 = call.getString("data");
         if (b64.length() > 60_000_000) { call.reject("args"); return; }
         try {
@@ -130,6 +169,25 @@ public class FileSavePlugin extends Plugin {
             call.resolve();
         } catch (ActivityNotFoundException e) {
             call.reject("noapp");
+        } catch (Exception e) {
+            call.reject("fail");
+        }
+    }
+
+    /** Abre o "Enviar para…" com um backup que este app salvou em Downloads, marcado com o tipo próprio do Sigillum. */
+    @PluginMethod
+    public void share(PluginCall call) {
+        try {
+            Uri x = dlUri(call.getString("uri"));
+            File f = dlFile(call.getString("uri"));
+            if (x == null && f != null) x = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", f);
+            if (x == null) {
+                call.reject("args");
+                return;
+            }
+            Intent s = new Intent(Intent.ACTION_SEND).setType(BK).putExtra(Intent.EXTRA_STREAM, x).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            getContext().startActivity(Intent.createChooser(s, call.getString("title", "")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            call.resolve();
         } catch (Exception e) {
             call.reject("fail");
         }
