@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
+import android.os.PowerManager;
 import android.provider.Settings;
 import android.service.notification.NotificationListenerService;
 import androidx.core.app.NotificationManagerCompat;
@@ -50,8 +51,10 @@ public class AutoEntryPlugin extends Plugin {
         JSArray a = call.getArray("apps", new JSArray());
         StringBuilder sb = new StringBuilder();
         try { for (int i = 0; i < a.length(); i++) { String s = a.getString(i); if (s != null && s.matches("[A-Za-z0-9_.]{3,120}")) { if (sb.length() > 0) sb.append(','); sb.append(s); } } } catch (Exception ignored) { }
+        JSObject tx = call.getObject("tx");
         SharedPreferences.Editor e = prefs().edit().putBoolean("on", on).putString("apps", sb.toString());
-        if (!on) e.putString("q", "[]");
+        if (tx != null) e.putString("tx", tx.toString());
+        if (!on) e.putString("q", "[]").remove("dn").remove("dw").remove("lv");
         e.apply();
         if (on && access() && Build.VERSION.SDK_INT >= 24) {
             try { NotificationListenerService.requestRebind(new ComponentName(getContext(), NotifReaderService.class)); } catch (Exception ignored) { }
@@ -97,6 +100,7 @@ public class AutoEntryPlugin extends Plugin {
         try {
             JSObject r = new JSObject();
             r.put("items", new JSArray(NotifReaderService.peek(getContext()).toString()));
+            r.put("drop", prefs().getInt("dn", 0));
             call.resolve(r);
         } catch (Exception e) { call.reject("pull"); }
     }
@@ -109,6 +113,26 @@ public class AutoEntryPlugin extends Plugin {
             if (k != null) NotifReaderService.ack(getContext(), k);
             call.resolve();
         } catch (Exception e) { call.reject("ack"); }
+    }
+
+    /** Se o Android deixa o Sigillum livre da economia de bateria (sem isso, o leitor pode ser desligado durante o dia). */
+    @PluginMethod
+    public void battery(PluginCall call) {
+        PowerManager pm = (PowerManager) getContext().getSystemService(android.content.Context.POWER_SERVICE);
+        JSObject r = new JSObject();
+        r.put("free", Build.VERSION.SDK_INT < 23 || pm.isIgnoringBatteryOptimizations(getContext().getPackageName()));
+        call.resolve(r);
+    }
+
+    /** Abre a página do Sigillum nas configurações do Android, onde fica Bateria. */
+    @PluginMethod
+    public void openBattery(PluginCall call) {
+        try {
+            Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", getContext().getPackageName(), null));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+            call.resolve();
+        } catch (Exception e) { call.reject("open"); }
     }
 
     /** Diz quais destes apps estão instalados (os pacotes ficam declarados no manifesto, em queries). */

@@ -90,13 +90,20 @@ public class NotifReaderService extends NotificationListenerService {
         return r;
     }
 
+    /** Junta à fila sem repetir aviso já guardado. Passando de 200, os mais antigos saem: conta quantos e quando eram, para avisar. */
     static synchronized void push(Context c, JSONArray l) throws Exception {
         SharedPreferences p = c.getSharedPreferences(PREFS, MODE_PRIVATE);
-        JSONArray q = fila(p);
-        for (int i = 0; i < l.length(); i++) q.put(l.get(i));
-        JSONArray out = new JSONArray();
-        for (int i = Math.max(0, q.length() - MAX); i < q.length(); i++) out.put(q.get(i));
-        p.edit().putString("q", Cofre.guardar(out.toString())).apply();
+        JSONArray q = fila(p), out = new JSONArray();
+        Set<String> ks = new HashSet<>();
+        for (int i = 0; i < q.length(); i++) ks.add(q.getJSONObject(i).optString("key"));
+        for (int i = 0; i < l.length(); i++) if (ks.add(l.getJSONObject(i).optString("key"))) q.put(l.get(i));
+        int cut = Math.max(0, q.length() - MAX), dn = p.getInt("dn", 0) + cut;
+        JSONArray dw = new JSONArray(p.getString("dw", "[]"));
+        for (int i = 0; i < cut; i++) dw.put(q.getJSONObject(i).optLong("when"));
+        while (dw.length() > 3) dw.remove(0);
+        for (int i = cut; i < q.length(); i++) out.put(q.get(i));
+        p.edit().putString("q", Cofre.guardar(out.toString())).putInt("dn", dn).putString("dw", dw.toString()).apply();
+        Fila.avisar(c, p, out.length(), cut > 0 ? dn : 0, dw);
     }
 
     /** Entrega a fila sem apagar: se o app fechar no meio da leitura, nada se perde. */
@@ -111,7 +118,9 @@ public class NotifReaderService extends NotificationListenerService {
         int n = -1;
         for (int i = 0; i < q.length(); i++) if (last.equals(q.getJSONObject(i).optString("key"))) n = i;
         for (int i = n + 1; i < q.length(); i++) out.put(q.get(i));
-        p.edit().putString("q", Cofre.guardar(out.toString())).apply();
+        SharedPreferences.Editor e = p.edit().putString("q", Cofre.guardar(out.toString())).remove("dn").remove("dw");
+        if (out.length() < Fila.N[0]) { e.remove("lv"); Fila.limpar(c); }
+        e.apply();
     }
 
     /** A fila fica cifrada pelo cofre do aparelho (Cofre). Fila antiga, sem cifra, é lida como está. */
