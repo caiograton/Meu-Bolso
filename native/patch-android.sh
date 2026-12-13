@@ -77,10 +77,12 @@ public class MainActivity extends BridgeActivity {
         if (getSharedPreferences("mb_sec", MODE_PRIVATE).getBoolean("secure", false)) {
             getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
         }
-        if (QuickWidgetPlugin.ACTION_QUICK.equals(getIntent().getAction())) {
+        // Reaberto pelos recentes: o Android repete o pedido antigo (widget, atalho); ignora.
+        boolean hist = (getIntent().getFlags() & android.content.Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
+        if (!hist && QuickWidgetPlugin.ACTION_QUICK.equals(getIntent().getAction())) {
             QuickWidgetPlugin.pending = true;
         }
-        if (QuickWidgetPlugin.ACTION_SHORT.equals(getIntent().getAction())) {
+        if (!hist && QuickWidgetPlugin.ACTION_SHORT.equals(getIntent().getAction())) {
             QuickWidgetPlugin.shortTo = getIntent().getStringExtra("to");
         }
 

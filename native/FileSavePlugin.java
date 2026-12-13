@@ -41,7 +41,8 @@ public class FileSavePlugin extends Plugin {
 
     @Override
     public void load() {
-        recebido(getActivity().getIntent());
+        Intent i = getActivity().getIntent();
+        if (i != null && (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) recebido(i);
     }
 
     @Override
