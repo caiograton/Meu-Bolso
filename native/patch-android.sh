@@ -60,6 +60,7 @@ public class MainActivity extends BridgeActivity {
     private View bottom;
     private View content;
     private final ImeTracker imeTracker = new ImeTracker();
+    private int lastKb = 0;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -258,6 +259,14 @@ public class MainActivity extends BridgeActivity {
         Insets sys = w.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
         int systemIme = w.isVisible(WindowInsetsCompat.Type.ime()) ? w.getInsets(WindowInsetsCompat.Type.ime()).bottom : 0;
         int imeBottom = imeTracker.effective(systemIme);
+        // Lançamento rápido: a janela fica do tamanho da tela e só o cartão sobe (sem quadro vazio).
+        int kb = QuickWidgetPlugin.overlay ? Math.max(0, imeBottom - sys.bottom) : 0;
+        if (QuickWidgetPlugin.overlay) imeBottom = 0;
+        if (kb != lastKb) {
+            lastKb = kb;
+            float d = getResources().getDisplayMetrics().density;
+            try { getBridge().getWebView().evaluateJavascript("window.qkKb&&qkKb(" + Math.round(kb / d) + ")", null); } catch (Exception ignored) { }
+        }
         boolean imeVisible = imeBottom > 0;
         int[] loc = new int[2];
         content.getLocationOnScreen(loc);

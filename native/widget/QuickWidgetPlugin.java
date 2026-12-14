@@ -20,6 +20,15 @@ public class QuickWidgetPlugin extends Plugin {
     public static final String ACTION_SHORT = "com.caiograton.meubolso.SHORT";
     /** Destino do atalho do ícone (new, cards, goals) ainda não tratado pelo app. */
     public static volatile String shortTo = null;
+    /** Lançamento rápido aberto: a janela não encolhe com o teclado; o app recebe a altura dele (qkKb). */
+    public static volatile boolean overlay = false;
+
+    @PluginMethod
+    public void imeOverlay(PluginCall call) {
+        overlay = Boolean.TRUE.equals(call.getBoolean("on", false));
+        getActivity().runOnUiThread(() -> getActivity().findViewById(android.R.id.content).requestLayout());
+        call.resolve();
+    }
 
     @PluginMethod
     public void shortPending(PluginCall call) {
