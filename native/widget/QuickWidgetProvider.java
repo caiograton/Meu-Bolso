@@ -63,6 +63,7 @@ public class QuickWidgetProvider extends AppWidgetProvider {
     public void onReceive(Context context, Intent intent) {
         String a = intent == null ? null : intent.getAction();
         if (ACTION_TOGGLE.equals(a)) {
+            if (!key(context).equals(intent.getStringExtra("k"))) return;
             SharedPreferences sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
             sp.edit().putBoolean("hidden", !sp.getBoolean("hidden", false)).apply();
             refreshAll(context);
@@ -75,6 +76,14 @@ public class QuickWidgetProvider extends AppWidgetProvider {
             return;
         }
         super.onReceive(context, intent);
+    }
+
+    /** Código só do Sigillum: o olho do widget só responde ao pedido feito pelo próprio widget (outros apps não sabem o código). */
+    static String key(Context context) {
+        SharedPreferences sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        String k = sp.getString("key", null);
+        if (k == null) { k = java.util.UUID.randomUUID().toString(); sp.edit().putString("key", k).apply(); }
+        return k;
     }
 
     static final String ACTION_MIDNIGHT = "com.caiograton.meubolso.WIDGET_MIDNIGHT";
@@ -196,6 +205,7 @@ public class QuickWidgetProvider extends AppWidgetProvider {
         if (has) {
             Intent t = new Intent(context, QuickWidgetProvider.class);
             t.setAction(ACTION_TOGGLE);
+            t.putExtra("k", key(context));
             PendingIntent tp = PendingIntent.getBroadcast(context, 1, t,
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             views.setOnClickPendingIntent(R.id.mb_glyph, tp);
