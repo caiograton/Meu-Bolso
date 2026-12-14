@@ -15,9 +15,19 @@ async def t_fechar_rapido_so_perto_da_palavra(h):
 
 
 async def t_titulo_rapido_nao_reanima(h):
-    """Depois da abertura, o título que some com o teclado volta sem rodar a animação de entrada de novo."""
+    """O título não some nem reaparece com o teclado: o bordô é fixo e só o cartão sobe e desce por cima dele (0.2.138)."""
     await h.pronto()
     await h.E("qkOpen(true)")
     await h.espera(1200)
-    a = await h.E("(function(){var t=document.querySelector('#qkw .qkhd');t.style.display='none';t.offsetHeight;t.style.display='';return getComputedStyle(t).animationName})()")
-    assert a == 'none', 'o título roda a animação de entrada de novo ao reaparecer: %s' % a
+    L = "(function(){var t=document.querySelector('#qkw .qkhd'),r=t.getBoundingClientRect();return [getComputedStyle(t).display,Math.round(r.top),getComputedStyle(Q('qkti')).fontSize,getComputedStyle(t).animationName,Math.round(document.querySelector('#qkw .sheet.qk').getBoundingClientRect().top)]})()"
+    a = await h.E(L)
+    vw = h.pg.viewport_size
+    await h.pg.set_viewport_size({'width': vw['width'], 'height': vw['height'] - 300})
+    await h.espera(200)
+    b = await h.E(L)
+    await h.pg.set_viewport_size(vw)
+    await h.espera(200)
+    c = await h.E(L)
+    assert b[4] < a[4] - 200, 'o cartão não subiu com o teclado: %s %s' % (a, b)
+    assert a[:3] == b[:3] == c[:3], 'o título mudou com o teclado (some, sai do lugar ou muda de tamanho): %s %s %s' % (a, b, c)
+    assert c[3] == a[3], 'o título repetiu a animação ao fechar o teclado: %s %s' % (a, c)
