@@ -13,10 +13,10 @@ async def t_mini_cartao_nao_passa_por_cima_da_barra(h):
 
 
 async def t_etiqueta_da_parcela_nao_quebra(h):
-    """A etiqueta "quitada junto · n" nunca se divide em duas linhas."""
+    """A linha do mini cartão com a parcela (ex.: "2x4") nunca se divide em duas linhas.
+    Desde a 0.2.143 a etiqueta "quitada junto" saiu da lista; a parcela fica embaixo do valor."""
     await h.pronto(CARTAO + "KC.b.push({id:20,c:1,d:'Transporte',cat:'Custos Fixos',sub:'Transporte',v:500,n:4,y:2026,m:10,day:3,seen:1});"
-                   "var b=KC.b[0];b.pp={1:{d:'2026-12-04',g:'p1'},2:{d:'2026-12-04',g:'p1'}};b.pay=[{id:'p1',d:'2026-12-04',ks:[1,2],o:250,e:250,r:null,src:'d'}];"
                    "tab='lanc';FXV='lanc';cur={y:2026,m:11};render()")
-    linhas = await h.E("[...document.querySelectorAll('#main .pqj')].map(x=>x.getClientRects().length)")
-    assert linhas, 'a etiqueta não apareceu'
-    assert all(n == 1 for n in linhas), 'a etiqueta quebrou em linhas: %s' % linhas
+    alt = await h.E("[...document.querySelectorAll('#main .item .v2')].map(x=>{var r=[...x.children].map(c=>c.getBoundingClientRect().top);return Math.max(...r)-Math.min(...r)})")
+    assert alt, 'a parcela não apareceu'
+    assert all(d < 6 for d in alt), 'a linha da parcela quebrou: %s' % alt
