@@ -479,6 +479,8 @@ nav .tt{position:relative;display:inline-block}
 .irfb{align-self:flex-end;background:var(--card);border:1px solid #E0A92B;border-radius:12px;padding:8px 11px;max-width:230px}.irfb b{display:block;font-family:Lora,Georgia,serif;font-weight:600;font-size:1.1em}.irfb span{display:block;margin-top:5px;padding-top:5px;border-top:1px solid var(--line);color:var(--muted);font-size:.86em;line-height:1.35}
 .cfgrow[hidden]{display:none}
 .bkok{font-style:normal;color:#5C8C6D;font-weight:800;font-size:18px}.bkcp{margin-top:10px}
+.avb .cfb{min-height:0}.avb .gn-2.avft{margin:8px 16px 0;flex:none;width:auto;background:var(--bg)}
+.avsw.el .avbg{opacity:0!important}
 </style>
 <style id="v0259">#ob{position:absolute;inset:0;z-index:30;background:var(--bg);color:var(--text);display:flex;flex-direction:column;overflow:hidden;font-size:calc(13px*var(--fs))}
 #ob.out{animation:obout .4s ease forwards}@keyframes obout{to{opacity:0;transform:scale(1.02)}}
@@ -3660,13 +3662,13 @@ function avShut(L,cb){L=[].filter.call(L,function(e){return e});if(RM()||!L.leng
 /* aviso aberto com "Marcar como lido": um por vez; tocar fora ou rolar fecha */
 var AVOP=null;
 function avRdShut(){var w=AVOP;if(!w)return;AVOP=null;avBack(w)}
-function avBack(w){var it=w.querySelector(".av-it");it.classList.add("go");it.style.transform="";clearTimeout(w._t);w._t=setTimeout(function(){it.classList.remove("go");w.classList.remove("mv","rt","lf")},230)}
+function avBack(w){var it=w.querySelector(".av-it");it.classList.add("go");it.style.transform="";clearTimeout(w._t);w._t=setTimeout(function(){it.classList.remove("go");w.classList.remove("mv","rt","lf","el")},230)}
 function avSwipe(o){var RV=104;AVOP=null;
  o.addEventListener("pointerdown",function(e){if(AVOP&&!e.target.closest("[data-avrd]")){var it=AVOP.querySelector(".av-it");if(it.contains(e.target)){it.dataset.drag="1";setTimeout(function(){delete it.dataset.drag},350);return}avRdShut()}},true);
  o.addEventListener("scroll",avRdShut,true);
  o.querySelectorAll(".avsw").forEach(function(w){var it=w.querySelector(".av-it"),sx=0,sy=0,dx=0,mv=false,dn=false,op=false,pid=null,rd=it&&it.classList.contains("nw");if(!it)return;
  it.addEventListener("pointerdown",function(e){if(e.target.closest(".av-x"))return;clearTimeout(w._t);dn=true;mv=false;op=AVOP===w;sx=e.clientX;sy=e.clientY;dx=op?-RV:0;pid=e.pointerId});
- it.addEventListener("pointermove",function(e){if(!dn)return;var x=e.clientX-sx,y=e.clientY-sy;if(!mv){if(Math.abs(x)>10&&Math.abs(x)>Math.abs(y)*1.3){mv=true;w.classList.add("mv");try{it.setPointerCapture(pid)}catch(_){}}else if(Math.abs(y)>10){dn=false;return}else return}dx=op?Math.min(0,Math.max(x-RV,-RV*1.2)):Math.max(x,rd?-RV*1.2:-24);w.classList.toggle("rt",dx>0);w.classList.toggle("lf",dx<0);it.style.transform="translateX("+dx+"px)"});
+ it.addEventListener("pointermove",function(e){if(!dn)return;var x=e.clientX-sx,y=e.clientY-sy;if(!mv){if(Math.abs(x)>10&&Math.abs(x)>Math.abs(y)*1.3){mv=true;w.classList.add("mv");try{it.setPointerCapture(pid)}catch(_){}}else if(Math.abs(y)>10){dn=false;return}else return}dx=op?Math.min(0,Math.max(x-RV,-RV*1.2)):x<0&&!rd?-Math.min(16,-x/4):Math.max(x,-RV*1.2);w.classList.toggle("rt",dx>0);w.classList.toggle("lf",dx<0&&rd);w.classList.toggle("el",dx<0&&!rd);it.style.transform="translateX("+dx+"px)"});
  function end(){if(!dn)return;dn=false;if(!mv)return;it.dataset.drag="1";setTimeout(function(){delete it.dataset.drag},350);var W=w.offsetWidth;
   if(op){if(-dx>RV*2/3){it.classList.add("go");it.style.transform="translateX(-"+RV+"px)";setTimeout(function(){it.classList.remove("go")},230)}else{AVOP=null;avBack(w)}}
   else if(dx>W*.35)avOut(w,W);
@@ -3708,7 +3710,7 @@ function avWhen(t){var d=new Date(t),n=new Date(),y=new Date(n.getFullYear(),n.g
 function avReadAll(){var a=avLoad();a.forEach(function(x){x.r=true});avSave(a);avBadge()}
 function avPage(keep){var a=avSync(),old=Q("avpg");if(old)old.remove();var un=a.filter(function(x){return !x.r}).length;
  var b=a.length?'<div class="av-h"><span>'+esc(un?TF(un===1?"1 não lido":"{n} não lidos",{n:un}):TT("Tudo lido"))+'</span><button type="button" class="gn-lnk av-clr" id="avclr">'+esc(TT("Limpar tudo"))+'</button></div>'+a.map(function(x){var ck=!!x.act;return'<div class="avsw" data-avw="'+esc(x.id)+'"><div class="avbg"><span class="l" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>'+esc(TT("Apagar"))+'</span></span><button type="button" class="r" data-avrd="'+esc(x.id)+'" tabindex="-1"><i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-6 9 6v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 9l9 6 9-6"/><path d="M9 14.5l2 2 4-4.5"/></svg></i>'+esc(TT("Marcar como lido"))+'</button></div><div class="av-it'+(x.r?"":" nw")+(ck?' ck" data-ava="'+esc(x.id)+'" role="button" tabindex="0" aria-label="'+esc(TT(x.t))+'"':'"')+'>'+avIc(x.ty)+'<div class="av-tx"><b>'+esc(TT(x.t))+(/^ir/.test(x.ty)?'<span class="beta">BETA</span>':'')+'</b><p>'+esc(avX(x))+'</p>'+(x.act==="qk"?qkLi():x.id==="w-tu"?tuBar():'')+'<small>'+esc(avWhen(x.at))+'</small></div>'+(ck?'<i class="av-ch" aria-hidden="true">›</i>':'')+'<button type="button" class="av-x" data-avx="'+esc(x.id)+'" aria-label="'+esc(TT("Apagar aviso"))+'">×</button></div></div>'}).join("")+
-  (un?'<button type="button" class="gn-2" style="margin-top:16px" id="avall">'+esc(TT("Marcar todas como lidas"))+'</button>':""):emBlk("bel","Nenhum aviso pendente","Seu Sigillum está em dia.");
+  (un?'<button type="button" class="gn-2" id="avall">'+esc(TT("Marcar todas como lidas"))+'</button>':""):emBlk("bel","Nenhum aviso pendente","Seu Sigillum está em dia.");
  var o=gdSheet("avpg",TT("Avisos"),b,"");if(keep)o.classList.add("on","ni");avSwipe(o);
  o.querySelector(".gn-bk").onclick=function(){gdClose(o)};
  o.addEventListener("click",function(e){var t=e.target.closest("[data-avx],[data-avrd],[data-ava],#avclr,#avall");if(!t)return;var L=avLoad();
@@ -7442,12 +7444,16 @@ function irLine(x){return[x.dx&&x.dx.p||irName(x),eur.format(irVal(x))].filter(B
 (function(){var _at=cpAttach;cpAttach=function(done,x){_at.apply(this,arguments);var o=Q("cpov");if(!o||!x)return;var b=document.createElement("button");b.type="button";b.className="cancel cpno";b.textContent=TT("Não tenho comprovante");
  o.querySelector("[data-gmx].cancel").before(b);b.onclick=function(){x.dx.nc=1;if(KC.b.indexOf(x)>=0)kSave();else saveSoon();o.remove();avSync();gnToast(TT("Tudo bem. Este gasto saiu dos comprovantes pendentes."))}}})();
 
-/* avisos em balão: a barrinha embaixo, segurada e arrastada para cima, fecha o balão */
+/* avisos em balão: "Marcar todas como lidas" fica fixo no rodapé (fora da lista que rola) e a barrinha embaixo,
+   segurada e arrastada para cima, encolhe o balão (o alto fica parado); só a lista esmaece, o fundo do balão continua inteiro
+   (nada de trás aparece por baixo do botão); soltar depois de 1/3 da altura fecha, antes disso volta */
 (function(){var _ap=avPage;avPage=function(){var r=_ap.apply(this,arguments);var o=Q("avpg"),p=o&&o.querySelector(".avb");if(!p||p.querySelector(".avgrip"))return r;
- var g=document.createElement("div");g.className="avgrip";g.setAttribute("aria-hidden","true");g.innerHTML="<i></i>";p.appendChild(g);var y0=null,dy=0;
- g.addEventListener("pointerdown",function(e){y0=e.clientY;dy=0;p.style.transition="none";try{g.setPointerCapture(e.pointerId)}catch(x){}});
- g.addEventListener("pointermove",function(e){if(y0==null)return;dy=Math.min(0,e.clientY-y0);p.style.transform="translateY("+dy+"px)";p.style.opacity=String(Math.max(.3,1+dy/300))});
- var end=function(){if(y0==null)return;y0=null;p.style.transition="transform .18s ease-out,opacity .18s";if(dy<-50){p.style.transform="translateY(-40px)";p.style.opacity="0";setTimeout(function(){gdClose(o)},170)}else{p.style.transform="";p.style.opacity=""}};
+ var g=document.createElement("div");g.className="avgrip";g.setAttribute("aria-hidden","true");g.innerHTML="<i></i>";p.appendChild(g);var ab=p.querySelector("#avall");if(ab){ab.classList.add("avft");p.insertBefore(ab,g)}
+ var y0=null,dy=0,H=0,L=p.querySelector(".cfb"),set=function(h,a){p.style.height=h+"px";L.style.opacity=String(a)};
+ g.addEventListener("pointerdown",function(e){y0=e.clientY;dy=0;H=p.offsetHeight;p.style.transition="none";p.style.overflow="hidden";try{g.setPointerCapture(e.pointerId)}catch(x){}});
+ g.addEventListener("pointermove",function(e){if(y0==null)return;dy=Math.max(-H,Math.min(0,e.clientY-y0));set(H+dy,Math.max(.25,1+dy/H))});
+ var end=function(){if(y0==null)return;y0=null;p.style.transition="height .2s ease-out,opacity .2s";L.style.transition="opacity .2s";
+  if(-dy>=H/3){set(0,0);p.style.opacity="0";setTimeout(function(){gdClose(o)},200)}else{set(H,1);setTimeout(function(){p.style.transition=p.style.height=p.style.overflow=L.style.transition=L.style.opacity=""},210)}};
  g.addEventListener("pointerup",end);g.addEventListener("pointercancel",end);return r}})();
 
 /* aviso fora do app: depois de 7 dias sem comprovante, um só aviso por semana com o total pendente */
@@ -7588,6 +7594,12 @@ HELP.push({id:"ir",t:"Impostos (BETA)",q:[
 PLB.push(["%","Impostos (BETA)","Dedutíveis, comprovantes e relatório do ano"]);
 (function(){var _p=plBen;plBen=function(){return _p().filter(function(x){return x[1]!=="Impostos (BETA)"||!!irR()})}})();
 (function(){var R=[["Neste celular", "On this phone", "En este celular", "このスマホ", "Auf diesem Handy", "Sur ce téléphone", "Na tym telefonie", "Su questo telefono"], ["As fotos dos comprovantes ficam cifradas no armazenamento do app. Não entram no backup.", "Receipt photos stay encrypted in the app's storage. They are not included in the backup.", "Las fotos de los comprobantes quedan cifradas en el almacenamiento de la app. No entran en la copia de seguridad.", "領収書の写真はアプリの保存領域に暗号化して保存します。バックアップには含まれません。", "Belegfotos bleiben verschlüsselt im Speicher der App. Sie sind nicht im Backup enthalten.", "Les photos des justificatifs restent chiffrées dans le stockage de l’app. Elles ne sont pas incluses dans la sauvegarde.", "Zdjęcia dowodów zapłaty są zaszyfrowane w pamięci aplikacji. Nie trafiają do kopii zapasowej.", "Le foto delle ricevute restano cifrate nella memoria dell’app. Non entrano nel backup."], ["Guardar no Google Drive", "Keep in Google Drive", "Guardar en Google Drive", "Googleドライブに保存", "In Google Drive speichern", "Garder dans Google Drive", "Przechowuj na Dysku Google", "Conserva su Google Drive"], ["Fotos cifradas numa pasta escondida do seu Drive, que só o Sigillum enxerga. No celular fica só a miniatura; a foto é baixada quando você abre.", "Encrypted photos in a hidden folder of your Drive that only Sigillum can see. Only the thumbnail stays on your phone; the photo is downloaded when you open it.", "Fotos cifradas en una carpeta oculta de tu Drive que solo Sigillum ve. En el celular queda solo la miniatura; la foto se descarga al abrirla.", "Sigillumだけが見られるドライブの非表示フォルダに暗号化した写真を保存します。スマホにはサムネイルだけが残り、開いたときに写真をダウンロードします。", "Verschlüsselte Fotos in einem versteckten Ordner deines Drive, den nur Sigillum sieht. Auf dem Handy bleibt nur die Vorschau; das Foto wird beim Öffnen geladen.", "Photos chiffrées dans un dossier caché de votre Drive, visible seulement par Sigillum. Seule la miniature reste sur le téléphone ; la photo est téléchargée à l’ouverture.", "Zaszyfrowane zdjęcia w ukrytym folderze Twojego Dysku, który widzi tylko Sigillum. W telefonie zostaje tylko miniatura; zdjęcie pobiera się po otwarciu.", "Foto cifrate in una cartella nascosta del tuo Drive, visibile solo a Sigillum. Sul telefono resta solo l’anteprima; la foto si scarica quando la apri."]];R.forEach(function(r){I18N[r[0]]=[r[1],r[2]];JA[r[0]]=r[3];["de","fr","pl","it"].forEach(function(l,i){if(NLX&&NLX[l])NLX[l][r[0]]=r[4+i]})})})();
+
+/* Perfil: ao trocar o país de residência, a moeda do app passa a ser a do país (se o app tiver essa moeda); trocar só a moeda não mexe no país */
+(function(){var last=PF.nac,_s=pfSave;pfSave=function(){var r=_s.apply(this,arguments);if(PF.nac!==last){last=PF.nac;var c=CURRG[PF.nac],m=Q("moeda");
+ if(c&&c!==moeda){m.value=c;m.onchange();gnToast(TF("Moeda trocada para {m}. Dá para mudar em Configurações.",{m:SYM()}))}}return r}})();
+(function(){var R=[["Moeda trocada para {m}. Dá para mudar em Configurações.","Currency changed to {m}. You can change it in Settings.","Moneda cambiada a {m}. Puedes cambiarla en Configuración.","通貨を{m}に変更しました。設定で変更できます。","Währung auf {m} geändert. Du kannst sie in den Einstellungen ändern.","Devise changée en {m}. Vous pouvez la modifier dans Réglages.","Zmieniono walutę na {m}. Możesz ją zmienić w Ustawieniach.","Valuta cambiata in {m}. Puoi cambiarla in Impostazioni."]];
+ R.forEach(function(r){I18N[r[0]]=[r[1],r[2]];JA[r[0]]=r[3];["de","fr","pl","it"].forEach(function(l,i){if(NLX&&NLX[l])NLX[l][r[0]]=r[4+i]})})})();
 
 /* os textos acrescentados no fim também valem para o que já está na tela */try{trAll()}catch(e){}
 </script>
