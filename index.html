@@ -2354,25 +2354,26 @@ function xSealV(x,y,s,o){o=o||{};var k=s/200,op=X.o;
  if(o.rot)op.push("Q")}
 function xWave(y0,sy){xRect(0,0,XPW,y0+1,XC.mar);xPath("M0 0 L400 0 L400 6 C300 32 240 34 170 18 C110 4 60 2 0 20Z",0,y0,XPW/400,sy,XC.mar);
  xPath("M0 20 C60 2 110 4 170 18 C240 34 300 32 400 6",0,y0,XPW/400,sy,null,"#DCD2C3",1.8,null,1)}
-/* Lora embutida (títulos, números e assinatura do extrato) */
-var LF={l5:{u:"./font/lora-500.ttf",n:"SGLora-Medium",ok:false},l6:{u:"./font/lora-600.ttf",n:"SGLora-SemiBold",ok:false},li:{u:"./font/lora-500i.ttf",n:"SGLora-MediumItalic",ok:false,it:1}};
-async function xLoadLora(){await Promise.all(Object.keys(LF).map(async function(k){var R=LF[k];if(R.ok)return;try{var r=await fetch(R.u);if(!r.ok)return;var F=xTT(await r.arrayBuffer());R.F=F;R.cm=F.cm;R.adv=F.adv;R.upm=F.upm;R.used={};R.ok=true}catch(e){}}))}
-function xLf(o,s){if(!o||!o.f)return null;var R=LF[o.f];if(!R||!R.ok)return null;for(var i=0;i<s.length;){var cp=s.codePointAt(i);i+=cp>65535?2:1;if(!R.cm[cp])return null}return R}
-function xTW(s,sz,bold,o){s=xClean(s);var w=0,i,R=xLf(o,s),tc=(o&&o.tc)||0;
+/* fontes embutidas: Lora (títulos, números e assinatura) e SG Sans (texto com letras fora do WinAnsi, como o polonês). Antes se chamava LF e o filtro de Transações apagava a tabela (0.2.88–0.2.146) */
+var XF={sr:{u:"./font/sans.ttf",n:"SGSans-Regular",ok:false},sb:{u:"./font/sans-bold.ttf",n:"SGSans-Bold",ok:false},l5:{u:"./font/lora-500.ttf",n:"SGLora-Medium",ok:false},l6:{u:"./font/lora-600.ttf",n:"SGLora-SemiBold",ok:false},li:{u:"./font/lora-500i.ttf",n:"SGLora-MediumItalic",ok:false,it:1}};
+async function xLoadLora(){await Promise.all(Object.keys(XF).map(async function(k){var R=XF[k];if(R.ok)return;try{var r=await fetch(R.u);if(!r.ok)return;var F=xTT(await r.arrayBuffer());R.k=k;R.F=F;R.cm=F.cm;R.adv=F.adv;R.upm=F.upm;R.used={};R.ok=true}catch(e){}}))}
+function xLf(o,s){if(!o||!o.f)return null;var R=XF[o.f];if(!R||!R.ok)return null;for(var i=0;i<s.length;){var cp=s.codePointAt(i);i+=cp>65535?2:1;if(!R.cm[cp])return null}return R}
+function xLx(s,b,o){return xLf(o,s)||(xWin(s)?null:xLf({f:b||o&&o.f==="l6"?"sb":"sr"},s))}
+function xTW(s,sz,bold,o){s=xClean(s);var w=0,i,R=xLx(s,bold,o),tc=(o&&o.tc)||0;
  if(R){for(i=0;i<s.length;){var cp=s.codePointAt(i);i+=cp>65535?2:1;w+=(R.adv[R.cm[cp]]||R.upm*.5)*1000/R.upm}}
  else{if(o&&o.f==="l6")bold=true;if(xWin(s)){var t=bold?XHB:XHR;for(i=0;i<s.length;i++)w+=(t[xB(s[i])-32]||0)}else if(JP.ok){for(i=0;i<s.length;){var cp2=s.codePointAt(i);i+=cp2>65535?2:1;var g=JP.cm[cp2]||0;w+=(JP.adv[g]||JP.upm*.5)*1000/JP.upm}}else{X.need=true;w=s.length*600}}
  return w*sz/1000+(tc?tc*Math.max(0,Array.from(s).length-1):0)}
 function xFit(s,sz,bold,mw,o){s=xClean(s);if(xTW(s,sz,bold,o)<=mw)return s;while(s.length>1&&xTW(s+"…",sz,bold,o)>mw)s=s.slice(0,-1);return s+"…"}
 function xHexS(s,R){var o="",i;for(i=0;i<s.length;){var cp=s.codePointAt(i);i+=cp>65535?2:1;var g=(R?R.cm:JP.cm)[cp]||0;(R?R.used:X.used)[g]=cp;o+=("0000"+g.toString(16)).slice(-4)}return o}
 function xTxt(s,x,y,sz,bold,col,al,mw,o){s=xClean(s);if(mw)s=xFit(s,sz,bold,mw,o);var w=xTW(s,sz,bold,o);if(al==="r")x-=w;else if(al==="c")x-=w/2;
- var py=xN(XPH-y),px=xN(x),op,R=xLf(o,s),tc=xN((o&&o.tc)||0)+" Tc ";if(!R&&o&&o.f==="l6")bold=true;
- if(R){op="BT "+xHx(col)+" rg "+tc+"/"+o.f.toUpperCase()+" "+sz+" Tf "+px+" "+py+" Td <"+xHexS(s,R)+"> Tj ET"}
+ var py=xN(XPH-y),px=xN(x),op,R=xLx(s,bold,o),tc=xN((o&&o.tc)||0)+" Tc ";if(!R&&o&&o.f==="l6")bold=true;
+ if(R){op="BT "+xHx(col)+" rg "+tc+"/"+R.k.toUpperCase()+" "+sz+" Tf "+px+" "+py+" Td <"+xHexS(s,R)+"> Tj ET"}
  else if(xWin(s)){var e="",i;for(i=0;i<s.length;i++){var b=xB(s[i]);e+=(b===40||b===41||b===92)?"\\"+s[i]:b>126?"\\"+("00"+b.toString(8)).slice(-3):s[i]}
   op="BT "+xHx(col)+" rg "+tc+"/"+(bold?"F2":"F1")+" "+sz+" Tf "+px+" "+py+" Td ("+e+") Tj ET"}
  else if(JP.ok){op="q BT "+xHx(col)+" rg "+tc+(bold?"2 Tr "+xHx(col)+" RG "+xN(sz*.035)+" w ":"")+"/F3 "+sz+" Tf "+px+" "+py+" Td <"+xHexS(s)+"> Tj ET Q"}
  else{X.need=true;return w}
  X.o.push(op);return w}
-function xLayout(mo,rows,code,full,gen){X.o=[];X.shd={};X.shk={};X.shn=0;Object.keys(LF).forEach(function(k){LF[k].used={}});
+function xLayout(mo,rows,code,full,gen){X.o=[];X.shd={};X.shk={};X.shn=0;Object.keys(XF).forEach(function(k){XF[k].used={}});
  var pages=[],y=0,sym=moeda,TW=XPW-2*XM,bal=0,tab=false,n,zi=0,BOT=748;
  var CX=[XM+8,XM+75,XM+225,XPW-XM-93,XPW-XM-8],cap={tc:1.6},L5={f:"l5"},L6={f:"l6"};
  function np(first){X.o=[];pages.push(X.o);xRect(0,0,XPW,XPH,XC.pg);xSealV(172.5,300,250,{wm:1});X.o.push("q /GW gs");xTxt(TT("Selado pelo Sigillum"),XPW/2,588,30,false,"#5A4F4C","c",null,{f:"li"});X.o.push("Q");
@@ -2435,14 +2436,14 @@ async function xMake(mo,lg,R){var rows=R?[]:xRows(mo),full=cxWho()||((typeof nom
  var oCat=alloc(),oPgs=alloc(),oInf=alloc(),oF1=alloc(),oF2=alloc(),oEF=alloc(),oFS=alloc(),oF3=0,fontRes="/F1 "+oF1+" 0 R /F2 "+oF2+" 0 R";
  var usedG=Object.keys(X.used).map(Number),hasJp=JP.ok&&usedG.length>0;
  if(hasJp){oF3=alloc();fontRes+=" /F3 "+oF3+" 0 R"}
- var LFU=Object.keys(LF).filter(function(k){return LF[k].ok&&Object.keys(LF[k].used).length}),oLF={};LFU.forEach(function(k){oLF[k]=alloc();fontRes+=" /"+k.toUpperCase()+" "+oLF[k]+" 0 R"});
+ var LFU=Object.keys(XF).filter(function(k){return XF[k].ok&&Object.keys(XF[k].used).length}),oLF={};LFU.forEach(function(k){oLF[k]=alloc();fontRes+=" /"+k.toUpperCase()+" "+oLF[k]+" 0 R"});
  var shN=Object.keys(X.shd),oSh={},shRes="";shN.forEach(function(nm){oSh[nm]=alloc();shRes+=" /"+nm+" "+oSh[nm]+" 0 R"});
  var gsRes=Object.keys(XGS).map(function(g){return"/"+g+" << /Type /ExtGState /ca "+XGS[g]+" /CA "+XGS[g]+" >>"}).join(" ");
  var resStr="/Font << "+fontRes+" >> /ExtGState << "+gsRes+" >>"+(shRes?" /Shading <<"+shRes+" >>":"");
  var IM=R&&R.img||[],oIm=IM.map(function(){return alloc()});if(IM.length)resStr+=" /XObject << "+IM.map(function(m,k){return"/Im"+(k+1)+" "+oIm[k]+" 0 R"}).join(" ")+" >>";
  var pg=[];for(var i=0;i<L.n;i++)pg.push({p:alloc(),c:alloc()});
  shN.forEach(function(nm){obj(oSh[nm],X.shd[nm])});
- for(var li=0;li<LFU.length;li++){var R=LF[LFU[li]],ug=Object.keys(R.used).map(Number).sort(function(a,b){return a-b}),lc=alloc(),ld=alloc(),lff=alloc(),ltu=alloc(),ls=1000/R.upm;
+ for(var li=0;li<LFU.length;li++){var R=XF[LFU[li]],ug=Object.keys(R.used).map(Number).sort(function(a,b){return a-b}),lc=alloc(),ld=alloc(),lff=alloc(),ltu=alloc(),ls=1000/R.upm;
   obj(oLF[LFU[li]],"<< /Type /Font /Subtype /Type0 /BaseFont /"+R.n+" /Encoding /Identity-H /DescendantFonts ["+lc+" 0 R] /ToUnicode "+ltu+" 0 R >>");
   obj(lc,"<< /Type /Font /Subtype /CIDFontType2 /BaseFont /"+R.n+" /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor "+ld+" 0 R /CIDToGIDMap /Identity /DW 600 /W ["+ug.map(function(g){return g+" ["+Math.round((R.adv[g]||0)*ls)+"]"}).join(" ")+"] >>");
   obj(ld,"<< /Type /FontDescriptor /FontName /"+R.n+" /Flags "+(R.it?96:32)+" /FontBBox [-300 -300 1200 1000] /ItalicAngle "+(R.it?-12:0)+" /Ascent 1006 /Descent -274 /CapHeight 700 /StemV 90 /FontFile2 "+lff+" 0 R >>");
@@ -7567,9 +7568,9 @@ Q("main").addEventListener("click",function(e){var y=e.target.closest("[data-iry
 var IRCF={c:["Confirmado","#3F6B4F","#E3EDE5"],p:["Provável","#9A7420","#F3EAD3"],a:["A confirmar","#8A7F78","#ECE8E3"]};
 function xPill(t,x,yb,col,bg){var w=xTW(t,6.5,true,{tc:.6})+10;xRR(x,yb-8.2,w,11.5,5.75,bg||null,bg?null:col,.8);xTxt(t,x+5,yb,6.5,true,col,null,null,{tc:.6});return w}
 /* texto com partes em negrito, quebrando linha pela largura */
-function xRich(P,x,y,sz,mw,lh){var cx=x;P.forEach(function(p){p[0].split(/(\s+)/).forEach(function(w){if(!w)return;var tw=xTW(w,sz,p[1]);if(/^\s+$/.test(w)){if(cx>x)cx+=tw;return}if(cx+tw>x+mw&&cx>x){cx=x;y+=lh}xTxt(w,cx,y,sz,p[1],p[1]?XC.ink:"#6B625A");cx+=tw})});return y}
+function xRich(P,x,y,sz,mw,lh){var cx=x;/* japonês não tem espaços: cada caractere pode quebrar a linha */P.forEach(function(p){p[0].split(/(\s+|[\u3000-\u9fff\uff00-\uffef])/).forEach(function(w){if(!w)return;var tw=xTW(w,sz,p[1]);if(/^\s+$/.test(w)){if(cx>x)cx+=tw;return}if(cx+tw>x+mw&&cx>x){cx=x;y+=lh}xTxt(w,cx,y,sz,p[1],p[1]?XC.ink:"#6B625A");cx+=tw})});return y}
 function xNote(P,y){var TW=XPW-2*XM,o=X.o,t=[];X.o=t;var ye=xRich(P,XM+16,y+19,8.5,TW-32,12.5),h=ye-y+16;X.o=o;xRR(XM,y,TW,h,7,"#FFFFFF","#E7E1D7",.7);xRect(XM,y+3,2.6,h-6,"#C9A55A");t.forEach(function(c){X.o.push(c)});return y+h}
-function irLay(code,full,gen,D,ann){X.o=[];X.shd={};X.shk={};X.shn=0;Object.keys(LF).forEach(function(k){LF[k].used={}});
+function irLay(code,full,gen,D,ann){X.o=[];X.shd={};X.shk={};X.shn=0;Object.keys(XF).forEach(function(k){XF[k].used={}});
  var pages=[],y=0,TW=XPW-2*XM,BOT=748,cap={tc:1.6},L5={f:"l5"},L6={f:"l6"},R=irR(),Y=D.Y,hc={tc:1.3},nf=new Intl.NumberFormat(LOC,{style:"currency",currency:D.tc});
  function np(){X.o=[];pages.push(X.o);xRect(0,0,XPW,XPH,XC.pg);xSealV(172.5,300,250,{wm:1});X.o.push("q /GW gs");xTxt(TT("Selado pelo Sigillum"),XPW/2,588,30,false,"#5A4F4C","c",null,{f:"li"});X.o.push("Q");
   xWave(104,35/34);xSealV(38,21,66,{sh:1});xTxt("Sigillum",113,57,32,false,"#F5F3EF",null,null,L5);
