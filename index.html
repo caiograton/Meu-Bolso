@@ -6410,9 +6410,9 @@ window.addEventListener("mbshort",shLaunch);
   else fxEase(o,"translateX(0)",180,function(){o.style.transform="";o.style.boxShadow=""})}
  document.addEventListener("touchend",end,{passive:true});document.addEventListener("touchcancel",end,{passive:true})})();
 
-/* ---- v0283: o voltar do Android (botão ou gesto) fecha sempre a página cheia que está por cima (Sobre e termos, Política, Termos, Licenças, Suporte…) ---- */
-(function(){var _g=gnBack;function topOv(){var a=document.querySelectorAll(".gn-full.on,.gmov");var t=null;for(var i=0;i<a.length;i++){if(a[i]._c)continue;if(!t||(t.compareDocumentPosition(a[i])&Node.DOCUMENT_POSITION_FOLLOWING))t=a[i]}return t}
- gnBack=function(){var dz=Q("dzov");if(dz){dz.remove();return true}/*v0284: confirmação de apagar dados*/var t=topOv();if(t&&t.classList.contains("gn-full")){var b=t.querySelector(".gn-bk");if(b)b.click();else gdClose(t);return true}
+/* ---- v0283: o voltar do Android (botão ou gesto) fecha sempre a tela que está por cima: comprovante, recorte da foto, janela ou página cheia (Sobre e termos, Política, Termos, Licenças, Suporte…) ---- */
+(function(){var _g=gnBack;function topOv(){var a=document.querySelectorAll(".gn-full.on,.gmov,.gn-pr");var t=null;for(var i=0;i<a.length;i++){if(a[i]._c)continue;if(!t||(t.compareDocumentPosition(a[i])&Node.DOCUMENT_POSITION_FOLLOWING))t=a[i]}return t}
+ gnBack=function(){if(Q("cpv")){Q("cpv").remove();return true}var pe=isOpen("cpe")?"cpeC":isOpen("phe")?"pheC":"";if(pe){Q(pe).click();return true}var dz=Q("dzov");if(dz){dz.remove();return true}/*v0284: confirmação de apagar dados*/var t=topOv();if(t&&t.classList.contains("gn-full")){var b=t.querySelector(".gn-bk");if(b)b.click();else gdClose(t);return true}
   if(_g())return true;t=topOv();if(t&&t.classList.contains("gmov")){var x=t.querySelector("[data-gmx]");if(x)x.click();else t.remove();return true}return false}})();
 
 /* ---- v0284: Avisos em balão que sai do sininho (sem fechar arrastando; arrastar só apaga avisos) ---- */
