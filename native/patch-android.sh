@@ -5,14 +5,28 @@ set -euo pipefail
 PKG_DIR="android/app/src/main/java/com/caiograton/meubolso"
 test -d "$PKG_DIR" || { echo "Pasta $PKG_DIR não encontrada"; exit 1; }
 
-# Dados financeiros não vão para o backup automático do Android (nuvem/adb).
+# Backup do Android: só a pasta "copia" pode sair, e só cifrada com o bloqueio de tela. O app grava nela quando a pessoa liga em Backups.
+# Antes do Android 9 a cópia não é cifrada: nada sai (a regra aponta para uma pasta que não existe).
 MANIFEST="android/app/src/main/AndroidManifest.xml"
-if grep -q 'android:allowBackup=' "$MANIFEST"; then
-  sed -i 's/android:allowBackup="true"/android:allowBackup="false"/' "$MANIFEST"
-else
-  sed -i 's/<application/<application android:allowBackup="false"/' "$MANIFEST"
-fi
-grep -q 'android:allowBackup="false"' "$MANIFEST" || { echo "allowBackup não desativado"; exit 1; }
+RES="android/app/src/main/res"
+sed -i -e 's/ android:allowBackup="[a-z]*"//' -e 's|<application|<application android:allowBackup="true" android:dataExtractionRules="@xml/copia" android:fullBackupContent="@xml/copia_antiga"|' "$MANIFEST"
+mkdir -p "$RES/xml" "$RES/xml-v28"
+cat > "$RES/xml/copia.xml" <<'XML'
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup disableIfNoEncryptionCapabilities="true"><include domain="file" path="copia/" /></cloud-backup>
+    <device-transfer><include domain="file" path="copia/" /></device-transfer>
+</data-extraction-rules>
+XML
+cat > "$RES/xml/copia_antiga.xml" <<'XML'
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content><include domain="file" path="nada/" /></full-backup-content>
+XML
+cat > "$RES/xml-v28/copia_antiga.xml" <<'XML'
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content><include domain="file" path="copia/" requireFlags="clientSideEncryption" /></full-backup-content>
+XML
+[ "$(grep -c 'android:allowBackup="true" android:dataExtractionRules="@xml/copia"' "$MANIFEST")" = 1 ] || { echo "Regras do backup do Android não aplicadas"; exit 1; }
 
 cp native/DeviceLockPlugin.java "$PKG_DIR/DeviceLockPlugin.java"
 cp native/Cofre.java "$PKG_DIR/Cofre.java"

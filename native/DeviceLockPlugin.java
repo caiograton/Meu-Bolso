@@ -27,6 +27,9 @@ public class DeviceLockPlugin extends Plugin {
         JSObject o = new JSObject();
         o.put("available", r == BiometricManager.BIOMETRIC_SUCCESS);
         o.put("code", r);
+        /* backup do Android: a cópia só é cifrada com o bloqueio de tela do Android 9 em diante */
+        android.app.KeyguardManager k = (android.app.KeyguardManager) getContext().getSystemService(android.content.Context.KEYGUARD_SERVICE);
+        o.put("copia", android.os.Build.VERSION.SDK_INT >= 28 && k != null && k.isDeviceSecure());
         call.resolve(o);
     }
 

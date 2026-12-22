@@ -20,7 +20,6 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 import androidx.core.content.FileProvider;
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
@@ -41,6 +40,7 @@ public class FileSavePlugin extends Plugin {
 
     @Override
     public void load() {
+        recv().delete();
         Intent i = getActivity().getIntent();
         if (i != null && (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) recebido(i);
     }
@@ -50,7 +50,11 @@ public class FileSavePlugin extends Plugin {
         recebido(i);
     }
 
-    /** Lê uma vez (até 25 MB) só o arquivo que a pessoa escolheu abrir com o app; o endereço não é guardado. O app confere se é backup e pede a senha. */
+    private File recv() {
+        return new File(getContext().getCacheDir(), "recebido.sgl");
+    }
+
+    /** Copia uma vez (até 1 GB, por causa das fotos) só o arquivo que a pessoa escolheu abrir com o app; o endereço não é guardado e a cópia sai na próxima abertura. O app confere se é backup e pede a senha. */
     private void recebido(Intent i) {
         if (i == null) return;
         Uri u = Intent.ACTION_VIEW.equals(i.getAction()) ? i.getData() : Intent.ACTION_SEND.equals(i.getAction()) ? (Uri) i.getParcelableExtra(Intent.EXTRA_STREAM) : null;
@@ -58,16 +62,13 @@ public class FileSavePlugin extends Plugin {
         i.setAction(null);
         new Thread(() -> {
             JSObject r = new JSObject();
-            try (InputStream in = getContext().getContentResolver().openInputStream(u)) {
-                ByteArrayOutputStream b = new ByteArrayOutputStream();
+            try (InputStream in = getContext().getContentResolver().openInputStream(u); OutputStream out = new FileOutputStream(recv())) {
                 byte[] k = new byte[65536];
-                for (int n; in != null && (n = in.read(k)) > 0; ) {
-                    b.write(k, 0, n);
-                    if (b.size() > 25 << 20) throw new java.io.IOException("grande");
-                }
-                r.put("t", b.toString("UTF-8"));
+                long t = 0;
+                for (int n; in != null && (n = in.read(k)) > 0; out.write(k, 0, n)) if ((t += n) > 1L << 30) throw new java.io.IOException("grande");
+                r.put("p", recv().getAbsolutePath());
             } catch (Exception e) {
-                r.put("t", "");
+                recv().delete();
             }
             notifyListeners("backup", r, true);
         }).start();
@@ -134,6 +135,23 @@ public class FileSavePlugin extends Plugin {
             o.put("name", name);
             o.put("size", bytes.length);
             call.resolve(o);
+        } catch (Exception e) {
+            call.reject("fail");
+        }
+    }
+
+    /** Acrescenta uma linha ao backup que este app acabou de salvar (uma foto de comprovante por vez). */
+    @PluginMethod
+    public void append(PluginCall call) {
+        String d = call.getString("data");
+        try {
+            Uri x = dlUri(call.getString("uri"));
+            File f = dlFile(call.getString("uri"));
+            try (OutputStream out = d == null ? null : x != null ? getContext().getContentResolver().openOutputStream(x, "wa") : f != null ? new FileOutputStream(f, true) : null) {
+                if (out == null) { call.reject("args"); return; }
+                out.write(d.getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+            }
+            call.resolve();
         } catch (Exception e) {
             call.reject("fail");
         }

@@ -109,9 +109,19 @@ jobs:
           [ "$ATUAL" = "$URL" ] || { echo "O Gradle mudou ($ATUAL). Gere a trava de novo no ramo trava-pecas."; exit 1; }
           echo "distributionSha256Sum=$SHA" >> android/gradle/wrapper/gradle-wrapper.properties
 
+      # Assinatura fixa da versão de teste (repositório privado) e número que sempre sobe: o APK novo instala por cima do antigo.
+      - name: Numerar e assinar o APK
+        run: |
+          sed -i -e 's/versionCode 1$/versionCode ${{ github.run_number }}/' -e 's/versionName "1.0"/versionName "${{ steps.ver.outputs.v }}"/' android/app/build.gradle
+          grep -q 'versionCode ${{ github.run_number }}$' android/app/build.gradle
+          mkdir -p ~/.android && cp leitores/assinatura/teste.keystore ~/.android/debug.keystore
+
       - name: Compilar APK
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
+
+      - name: Conferir a assinatura do APK
+        run: $(ls -d "$ANDROID_HOME"/build-tools/*/ | tail -1)apksigner verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk | grep -q b774f6a82be1f8adc115134ee1b9358fad640676fc8e92a329dd8a98402d36ae
 
       - name: Guardar APK como arquivo da execução
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
