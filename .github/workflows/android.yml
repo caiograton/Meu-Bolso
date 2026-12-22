@@ -62,10 +62,10 @@ jobs:
           node native/embed-font.cjs
           if grep -q "fonts.googleapis.com" www/index.html; then echo "Ainda há link para o Google"; exit 1; fi
 
-      - name: Definir o número da versão (0.2.01 foi a primeira da série 0.2)
+      - name: Definir o número da versão (0.2.01 foi a primeira da série 0.2; a execução 228 não gerou versão)
         id: ver
         run: |
-          V=$(printf "0.2.%02d" $(( ${{ github.run_number }} - 71 )))
+          V=$(printf "0.2.%02d" $(( ${{ github.run_number }} - 72 )))
           echo "v=$V" >> "$GITHUB_OUTPUT"
           echo "Versão: $V"
 
@@ -114,7 +114,8 @@ jobs:
         run: |
           sed -i -e 's/versionCode 1$/versionCode ${{ github.run_number }}/' -e 's/versionName "1.0"/versionName "${{ steps.ver.outputs.v }}"/' android/app/build.gradle
           grep -q 'versionCode ${{ github.run_number }}$' android/app/build.gradle
-          mkdir -p ~/.android && cp leitores/assinatura/teste.keystore ~/.android/debug.keystore
+          mkdir -p "$HOME/.android" && cp leitores/assinatura/teste.keystore "$HOME/.android/debug.keystore"
+          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
 
       - name: Compilar APK
         working-directory: android
