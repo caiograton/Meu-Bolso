@@ -134,9 +134,11 @@ public class MainActivity extends BridgeActivity {
             v.post(this::applyInsets);
             return WindowInsetsCompat.CONSUMED;
         });
-        // Depois de cada layout: se o sistema já encolheu a janela por causa do
+        // Antes de cada desenho: se o sistema já encolheu a janela por causa do
         // teclado, não somamos o teclado de novo (era o que deixava a tela cinza).
-        content.getViewTreeObserver().addOnGlobalLayoutListener(this::applyInsets);
+        // Se a margem mudou, este quadro não é desenhado: sem isso, ao fechar o teclado,
+        // a janela crescia um quadro antes da margem e o cartão pulava para baixo e voltava.
+        content.getViewTreeObserver().addOnPreDrawListener(() -> !applyInsets());
         // O app acompanha o teclado quadro a quadro (abre e fecha deslizando).
         ViewCompat.setWindowInsetsAnimationCallback(content,
                 new WindowInsetsAnimationCompat.Callback(WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
@@ -265,10 +267,11 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
-    private void applyInsets() {
-        if (content == null) return;
+    /** Ajusta as margens; devolve se a margem do app mudou. */
+    private boolean applyInsets() {
+        if (content == null) return false;
         WindowInsetsCompat w = ViewCompat.getRootWindowInsets(content);
-        if (w == null) return;
+        if (w == null) return false;
         Insets sys = w.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
         int systemIme = w.isVisible(WindowInsetsCompat.Type.ime()) ? w.getInsets(WindowInsetsCompat.Type.ime()).bottom : 0;
         int imeBottom = imeTracker.effective(systemIme);
@@ -277,12 +280,12 @@ public class MainActivity extends BridgeActivity {
         content.getLocationOnScreen(loc);
         int bp = InsetMath.bottomPad(screenHeight(), loc[1] + content.getHeight(), sys.bottom, imeBottom);
         int tp = InsetMath.topPad(loc[1], sys.top);
-        if (content.getPaddingLeft() != sys.left || content.getPaddingTop() != tp
-                || content.getPaddingRight() != sys.right || content.getPaddingBottom() != bp) {
-            content.setPadding(sys.left, tp, sys.right, bp);
-        }
+        boolean changed = content.getPaddingLeft() != sys.left || content.getPaddingTop() != tp
+                || content.getPaddingRight() != sys.right || content.getPaddingBottom() != bp;
+        if (changed) content.setPadding(sys.left, tp, sys.right, bp);
         setHeight(top, sys.top);
         setHeight(bottom, InsetMath.bottomBarHeight(imeVisible, sys.bottom));
+        return changed;
     }
 }
 JAVA
