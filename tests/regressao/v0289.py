@@ -16,6 +16,7 @@ async def t_data_do_corrigir_lancamento(h):
         await h.pg.fill('#aufxdT', data); await h.pg.click('#aufxs'); await h.espera(500)
         assert await h.E("entries.length") == n0, 'salvou com a data "%s"' % data
         assert await h.E("AUS.pend.length") == 1, 'o aviso sumiu com a data "%s"' % data
-        assert await h.E("Q('aufxdT').value") == data, 'o app mudou a data "%s" sozinho' % data
+        # desde a 0.2.167 a parte que falta aparece como "_"; os números digitados não mudam
+        assert await h.E("dtDig(Q('aufxdT').value)") == data.replace('/', ''), 'o app mudou a data "%s" sozinho' % data
     await h.pg.fill('#aufxdT', '24/11/2026'); await h.pg.click('#aufxs'); await h.espera(600)
     assert await h.E("entries.length") == n0 + 1, 'com a data certa deveria salvar'

@@ -1074,7 +1074,7 @@ nav{z-index:3}
 .im-o{display:flex;width:100%;align-items:center;gap:13px;padding:12px 2px;text-align:left;color:var(--text)}.im-o+.im-o{border-top:1px solid var(--line)}.im-o>svg{width:21px;height:21px;flex:none;color:var(--navy)}.im-o span{flex:1;min-width:0}.im-o b{display:block;font-weight:700;font-size:calc(15px*var(--fs));overflow-wrap:anywhere}.im-o>b{flex:none}.im-o small{display:block;color:var(--muted);font-size:calc(12.5px*var(--fs));margin-top:2px;line-height:1.35}.im-o>i{font-style:normal;color:var(--muted);font-size:20px}
 .im-f{display:flex;width:100%;text-align:left;color:var(--text);gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 13px;margin:12px 0 4px}.im-f span{min-width:0;flex:1}.im-f b{display:block;font-weight:700;font-size:calc(14.5px*var(--fs));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.im-f small{color:var(--muted);font-size:calc(12.5px*var(--fs))}.im-f>svg{width:20px;height:20px;color:var(--navy);flex:none}
 .mc-t.im-h{display:flex;align-items:center;justify-content:center;background:var(--card);color:var(--navy)}.mc-t.im-h svg{width:21px;height:21px}.mc-r>i.im-c{font-style:normal;color:var(--muted);font-size:20px;flex:none}:root[data-theme="dark"] :is(.im-o>svg,.im-f>svg,.mc-t.im-h){color:#E39AA5}
-.im-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.im-2>div{min-width:0;display:flex;flex-direction:column}.im-2 .obar,.im-2 input[type=text]{flex:1;margin-top:4px}#imvc .obar,#imvn .obar{background:var(--card)}.im-s{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;font-size:calc(13.5px*var(--fs));color:var(--muted)}.im-s button{padding:4px 0;margin:-4px 0;color:var(--text);font-weight:600;font-size:inherit;text-decoration:underline;white-space:nowrap}
+.im-2{display:flex;gap:10px}.im-2>div{flex:1;min-width:0;display:flex;flex-direction:column}.im-2>.im-d{flex:1.5}.im-d .datewrap{gap:6px;margin-top:4px}.im-d input[type=text]{min-width:0;margin:0!important}.im-d .calb{height:auto}.im-2 .obar,.im-2 input[type=text]{min-height:calc(46px*var(--fs));margin-top:4px}#imvc .obar,#imvn .obar{background:var(--card)}.im-s{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;font-size:calc(13.5px*var(--fs));color:var(--muted)}.im-s button{padding:4px 0;margin:-4px 0;color:var(--text);font-weight:600;font-size:inherit;text-decoration:underline;white-space:nowrap}
 .im-p{display:flex;gap:10px;margin-top:14px}.im-p button{flex:1;margin:0;padding:10px;font-size:calc(14px*var(--fs));border-radius:12px}.gmb .mc-b{margin-top:24px;padding:0 13px;border:1px solid var(--line);border-radius:12px}.gmb .mc-b input{padding:10px 0}#impk .im-l{max-height:46vh;overflow-y:auto}.im-h2 .dxhint i{color:var(--muted)}
 #dxf .dxrow{margin-bottom:14px;display:grid;grid-template-columns:1.25fr 1fr}#dxf .dxpr{min-width:0;display:flex;flex-direction:column}#dxf #dxp{flex:1;margin-top:2px}#dxnq{margin-top:10px}
 .pftip.dxtip{position:absolute;left:0;right:0;z-index:5;margin:0!important}
@@ -1735,7 +1735,7 @@ Q("plbg").onclick=function(e){if(e.target.id==="plbg"){plClose();return}
  if(t.id==="pldel"){rules=rules.filter(function(x){return x.id!==PL.edit});plClose();render();fabFade()}};
 Q("plbg").addEventListener("input",function(e){var t=e.target;if(!PL)return;
  if(t.id==="plv"){var x=t.value.replace(/\D/g,"").replace(/^0+/,"").slice(0,12);t.value=x?fmtNum(Number(x)/Math.pow(10,dec())):"";PL.val=planNum(t.value)}
- else if(t.id==="pld"){t.value=t.value.replace(/\D/g,"").slice(0,2);PL.day=t.value}
+ else if(t.id==="pld"){var dv=t.value.replace(/\D/g,"").slice(0,2);t.value=dv&&!(+dv>0&&+dv<32)?PL.day||"":dv;PL.day=t.value}
  else if(t.id==="pltx"){PL.tyo=t.value}
  else if(t.id==="plnm"){PL.nm=t.value;plDesc()}});
 if(Q("plbg"))Q("plbg").addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="plbar"){PL.open=!PL.open;plRender()}});
@@ -1822,7 +1822,7 @@ function setLang(l){LCODE=l;LANG=l.slice(0,2);LOC=l;try{localStorage.setItem("la
  document.documentElement.lang=l;nf=new Intl.NumberFormat(LOC,{style:"currency",currency:moeda});
  var sh=Q("cbg").classList.contains("open");setNome();fillCats();fillGoalSel();document.querySelectorAll(".mo").forEach(function(el){el.textContent=SYM()});render();try{plCardUpd();plChips();avSync();vcUi();tuUI();if(Q("avpg"))avPage(true);ntfPlan()}catch(e){}trAll();markLang();cxHow()}
 Q("cfg").onclick=function(){var b=Q("cfg");if(b.classList.contains("go"))return;var rm=false;try{rm=matchMedia("(prefers-reduced-motion:reduce)").matches}catch(e){}
- function open(){QTD=false;markLang();showCfg(0);Q("cbg").classList.add("open");setTimeout(function(){b.classList.remove("go")},400)}
+ function open(){QTD=false;markLang();showCfg(0);Q("cbg").classList.add("open");Q("cfb").scrollTop=0;setTimeout(function(){b.classList.remove("go")},400)}
  if(rm){open();return}b.classList.add("go");setTimeout(open,560)};
 Q("cbg").onclick=function(e){if(e.target.id==="cbg")Q("cbg").classList.remove("open")};
 Q("idioma").onchange=function(){setLang(this.value)};
@@ -1853,7 +1853,11 @@ function dtMsg(el,m){var w=el.closest(".datewrap,.pnrow")||el.parentNode,e=w.nex
  e.textContent=m?TT(m):"";e.hidden=!m;el.style.borderColor=m?"var(--exp)":""}
 function dtSync(t,i){var el=Q(t),v=Q(i).value;el.value=v?v.split("-").reverse().join("/"):"";el._dto=el.value;el._dtf=!!v;dtMsg(el,"")}
 function dtPut(el,txt,caret){el.value=txt;el._dto=txt;try{if(document.activeElement===el)el.setSelectionRange(caret,caret)}catch(e){}}
+/* dia e mês ainda podem existir? "_" = falta digitar; sep = corrigindo data completa: dia e mês conferidos cada um sozinho; o ano é livre */
+function dtCan(a,sep){for(var m=1;m<13;m++)for(var i=1,n=sep?31:new Date(2000,m,0).getDate();i<=n;i++)if((100*i+m+10000+"").slice(1).split("").every(function(x,k){return a[k]==="_"||a[k]===x}))return true;return false}
 function dtInput(el,iid,ev){var O=el._dto==null?"":el._dto,N=el.value,c=el.selectionStart==null?N.length:el.selectionStart,ty=(ev&&ev.inputType)||"",del=/^delete/.test(ty),i,k;
+ if(del&&!el._dtf&&c<N.length){N+=dtMask(dtSlots(O)).slice(O.length);O=dtMask(dtSlots(O));el._dtf=true}/* apagar no meio de uma data ainda incompleta também mantém os outros números no lugar */
+ var no=function(){dtPut(el,O,Math.max(0,c-N.length+O.length))};
  if(el._dtf&&O.length===10){
   var tail=N.slice(c),a,re,ins;
   if(O.slice(O.length-tail.length)===tail){re=O.length-tail.length;var head=N.slice(0,c),hp=O.slice(0,re);a=0;while(a<head.length&&a<hp.length&&head[a]===hp[a])a++;ins=head.slice(a)}
@@ -1864,10 +1868,12 @@ function dtInput(el,iid,ev){var O=el._dto==null?"":el._dto,N=el.value,c=el.selec
   if(di){k=dtSlotAt(a);for(i=0;i<di.length&&k<8;i++){sl[k]=di[i];k++}caret=k>0?dtCaretAfter(k):a;if(k>=8)caret=10}
   else if(!ch&&del&&re>a){var kk=-1;if(ty==="deleteContentForward"){kk=dtSlotAt(re);if(kk>=8)kk=-1}else{for(k=0;k<8;k++)if(DTP[k]<a)kk=k}if(kk>=0){sl[kk]="_";caret=DTP[kk]}}
   else if(!ch&&!di){caret=a}
-  if(sl.every(function(x){return x==="_"})){el.value="";el._dto="";el._dtf=false}else dtPut(el,dtMask(sl),caret)}
+   if(di&&!dtCan(sl,1)){no();return}
+ if(sl.every(function(x){return x==="_"})){el.value="";el._dto="";el._dtf=false}else dtPut(el,dtMask(sl),caret)}
  else{
   var d=dtDig(N).slice(0,8),od=dtDig(O),kd=dtDig(N.slice(0,c)).length;
   if(del&&d.length===od.length&&N.length<O.length&&d.length>0){var ix=Math.max(0,kd-1);d=d.slice(0,ix)+d.slice(ix+1);kd=ix}
+  if(!del&&!dtCan((d+"____").slice(0,4).split(""))){no();return}
   var tr=!del&&c>=N.length&&(d.length===2||d.length===4),out=dtFmt(d,tr),cp=c>=N.length?out.length:Math.min(out.length,kd+(kd>2?1:0)+(kd>4?1:0));
   dtPut(el,out,cp);el._dtf=d.length===8}
  var dg=dtDig(el.value),iso=dtIsoOf(dg);Q(iid).value=iso;
@@ -3110,7 +3116,7 @@ function drawCal(){var yr=CAL.mode==="year",v=CAL.sel,tiso=isoOf(new Date()),fir
  for(d=1;d<=n;d++){var iso=CAL.y+"-"+String(CAL.m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");h+='<button type="button" class="cd'+(iso===v?" sel":"")+(iso===tiso?" today":"")+'" data-cd="'+iso+'">'+d+"</button>"}
  Q("calg").innerHTML=h}
 function openCal(iid,tid){var v=Q(iid).value,d=v?new Date(v+"T00:00:00"):new Date();CAL.i=iid;CAL.t=tid;CAL.mode="day";CAL.sel=v||isoOf(new Date());CAL.y=d.getFullYear();CAL.m=d.getMonth();drawCal();Q("calw").classList.add("open")}
-function pickCal(iso){Q(CAL.i).value=iso;dtSync(CAL.t,CAL.i);if(CAL.i==="fd")arSoon();if(CAL.i==="pnd")pfBirth();if(CAL.i==="cxf"||CAL.i==="cxu"){cxNoClr();cxUpd()}if(CAL.i==="exf"||CAL.i==="exu"){exNoClr();exUpd()}Q("calw").classList.remove("open")}
+function pickCal(iso){Q(CAL.i).value=iso;dtSync(CAL.t,CAL.i);Q(CAL.t).dispatchEvent(new Event("change",{bubbles:true}));if(CAL.i==="fd")arSoon();if(CAL.i==="pnd")pfBirth();if(CAL.i==="cxf"||CAL.i==="cxu"){cxNoClr();cxUpd()}if(CAL.i==="exf"||CAL.i==="exu"){exNoClr();exUpd()}Q("calw").classList.remove("open")}
 Q("calg").onclick=function(e){var b=e.target.closest("[data-cd]");if(b){CAL.sel=b.dataset.cd;drawCal()}};
 Q("calp").onclick=function(){CAL.m--;if(CAL.m<0){CAL.m=11;CAL.y--}drawCal()};
 Q("caln").onclick=function(){CAL.m++;if(CAL.m>11){CAL.m=0;CAL.y++}drawCal()};
@@ -6760,7 +6766,7 @@ function hpTopic(id,oi){var t=hTopic(id);if(!t)return;if(t.cv){showCfg(t.cv);ret
  var h="";t.q.forEach(function(x,i){if(!hOk(x))return;var op=i===HPC.open;h+='<div class="acc'+(op?" on":"")+'" data-hi2="'+i+'"><button type="button" class="q"><span>'+esc(hT(x[0]))+'</span><i aria-hidden="true">▾</i></button><div class="a"'+(op?'':' hidden')+'>'+hT(x[1])+'</div></div>'});
  c.innerHTML=h;Q("ctitle").textContent=hT(t.t)}
 function hpOpen(id,qi){/* abre a Central já no assunto (vem dos "i", do tutorial ou de fora das Configurações) */var t=hTopic(id);if(!t)return;var cbg=Q("cbg");
- if(!cbg.classList.contains("open")){QTD=false;showCfg(0);cbg.classList.add("open")}
+ if(!cbg.classList.contains("open")){QTD=false;showCfg(0);cbg.classList.add("open");Q("cfb").scrollTop=0}
  if(t.cv){showCfg(t.cv);return}HPC.id=id;HPC.open=qi==null?-1:qi;showCfg(21);if(qi!=null)hpRecAdd(id,qi)}
 document.addEventListener("click",function(e){var c=Q("cv20"),d=Q("cv21");if(!(c&&c.contains(e.target))&&!(d&&d.contains(e.target)))return;
  var b=e.target.closest("[data-ht],[data-hq],[data-hsup],[data-hsite],.acc .q");if(!b)return;
@@ -6843,7 +6849,7 @@ function auWire(p,c,v){var id=p.id;
  c.querySelector("[data-aub]").onclick=function(){auBack()};
  c.querySelector("#aufxt").onclick=function(e){var b=e.target.closest("[data-t]");if(!b)return;[].forEach.call(this.children,function(x){if(x.tagName==="BUTTON")x.classList.toggle("on",x===b)});auMarks(p)};
  c.addEventListener("input",function(){auMarks(p)});c.addEventListener("change",function(){auMarks(p)});
- var dh=c.querySelector("#aufxd");if(dh){var mo=new MutationObserver(function(){auMarks(p)});mo.observe(dh,{attributes:true,attributeFilter:["value"]});dh.addEventListener("change",function(){auMarks(p)})}
+ var dh=c.querySelector("#aufxd");if(dh){dtSync("aufxdT","aufxd");Q("aufxdT").oninput=function(e){dtInput(this,"aufxd",e)};var mo=new MutationObserver(function(){auMarks(p)});mo.observe(dh,{attributes:true,attributeFilter:["value"]});dh.addEventListener("change",function(){auMarks(p)})}
  c.querySelector("#aufxc").onclick=function(){p.dr=null;auSave();auPaint(id,"np",-1)};/* Cancelar: desfaz as correções e volta */
  c.querySelector("#aufxs").onclick=function(){var k=auCur();if(!(k.amt>0)){gnToast(TT("Confira o valor."));return}
   var dt=Q("aufxdT")?Q("aufxdT").value.trim():"",dm=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(dt);if(!dm){gnToast(TT("Complete a data."));Q("aufxdT").focus();return}
@@ -7227,6 +7233,7 @@ function k91ParcOv(bid,mode){var b=kBuy(bid);if(!b)return;var c=kCard(b.c);if(!c
   Q("kppok").disabled=!n}
  Q("kppm").onclick=function(e){var t=e.target.closest("[data-pm]");if(!t)return;setMode(t.dataset.pm);paint()};
  Q("kppl").onclick=function(e){var t=e.target.closest("[data-pk]");if(!t)return;S.mode="esc";if(S.sel[t.dataset.pk])delete S.sel[t.dataset.pk];else S.sel[t.dataset.pk]=1;paint()};
+ dtSync("kppdT","kppd");Q("kppdT").oninput=function(e){dtInput(this,"kppd",e)};
  o.addEventListener("input",paint);o.addEventListener("change",paint);
  Q("kppno").onclick=function(){o.remove()};
  Q("kppok").onclick=async function(){var L=ks();if(!L.length)return;var x=Q("kppx");x.textContent="";var dm=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(Q("kppdT").value.trim());if(!dm){x.textContent=TT("Complete a data.");return}
@@ -7633,7 +7640,7 @@ function imvOpen(id){var o=gdSheet("imvi",imvBy(id).n,"","");o.up=function(){var
  o.querySelector(".cfb").onclick=function(e){var b=e.target.closest("[data-imx],[data-nt]"),i=imvBy(id);if(!b||!i)return;var k=b.dataset.imx;if(b.dataset.nt)imvNota(i,i.N.filter(function(t){return t.id===+b.dataset.nt})[0]);else if(k==="ed")imvForm(i);else if(k==="vd")imvSell(i);else if(k==="nt")imvAdd(i);else imvPdf(i)}}
 /* campos dos cartões */
 function imvBar(k,L,v){return'<div class="obar" role="button" tabindex="0" aria-expanded="false" data-dd="'+k+'" data-v="'+esc(v)+'"><span>'+esc(L.filter(function(x){return x[0]===v})[0][1])+'</span><span class="chev">▾</span></div><div class="olist ocard ofl" hidden>'+L.map(function(x){return'<button type="button" class="orow'+(x[0]===v?" on":"")+'" data-v="'+esc(x[0])+'">'+esc(x[1])+'</button>'}).join("")+'</div>'}
-function imvDate(k,v){return'<input type="hidden" id="'+k+'" value="'+esc(v||"")+'"><input type="text" id="'+k+'T" inputmode="numeric" placeholder="dd/mm/aaaa" autocomplete="off">'}
+function imvDate(k,v){return'<div class="datewrap"><input type="hidden" id="'+k+'" value="'+esc(v||"")+'"><input type="text" id="'+k+'T" inputmode="numeric" placeholder="dd/mm/aaaa" autocomplete="off"><button type="button" class="calb" data-cal="'+k+','+k+'T" aria-label="'+E_("Escolher no calendário")+'">'+IMI('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>')+'</button></div>'}
 /* cartão com campos: liga listas, datas e valores; ok(leitura) devolve true quando pode fechar */
 function imvCard(ey,t,w,h,ok,cur){var o=gmOv("imvc",gmHead(ey,H_(t,{w:EM(w)}),1)+'<div class="gmb">'+h+'<button type="button" class="cancel" data-gmx="1">'+E_("Cancelar")+'</button></div>');kGmX(o);var C=function(){var c=o.querySelector("[data-dd=c]");return c?c.dataset.v:cur},D=function(){return C()==="JPY"?0:2},f=function(n){return new Intl.NumberFormat(LOC,{minimumFractionDigits:D(),maximumFractionDigits:D()}).format(n)};
  var num=function(e){return Number(e.value.replace(/\D/g,""))/Math.pow(10,D())};
@@ -7644,12 +7651,12 @@ function imvCard(ey,t,w,h,ok,cur){var o=gmOv("imvc",gmHead(ey,H_(t,{w:EM(w)}),1)
  o.querySelector(".save").onclick=function(){var r={},no=null;o.querySelectorAll("[data-t]").forEach(function(e){r[e.dataset.t]=e.value.trim();if(!r[e.dataset.t]&&!e.dataset.op)no=no||e});o.querySelectorAll("[data-dd]").forEach(function(e){r[e.dataset.dd]=e.dataset.v});
   o.querySelectorAll("[data-n]").forEach(function(e){r.v=num(e);if(!r.v)no=no||e});o.querySelectorAll("input[type=hidden]").forEach(function(e){r.d=e.value;if(!r.d)no=no||Q(e.id+"T")});
   if(no){no.focus();no.style.borderColor="var(--exp)";setTimeout(function(){no.style.borderColor=""},2500);return}o.remove();ok(r);kSave();render()};return o}
-function imvForm(i,go){var P=[["IE",irPais("IE")],["BR",irPais("BR")],["",TT("Outro país")]],p=i?i.p:PF.nac==="BR"||PF.nac==="IE"?PF.nac:"",o=imvCard("Imóveis",i?"Editar {w}":"Novo {w}","imóvel",'<label>'+E_("Nome")+'</label><input type="text" data-t="n" maxlength="40" value="'+esc(i?i.n:"")+'" placeholder="'+E_("Ex.: Apartamento em Dublin")+'"><div class="im-2"><div><label>'+E_("País")+'</label>'+imvBar("p",P,p)+'</div><div><label>'+E_("Data da compra")+'</label>'+imvDate("imd",i&&i.d)+'</div></div><label>'+E_("Valor da compra")+'</label><div class="vrow"><input type="text" inputmode="numeric" placeholder="0,00" autocomplete="off" data-n="'+(i?i.v:0)+'"><div class="cuw">'+imvBar("c",["EUR","USD","BRL","GBP","JPY","MXN","CHF"].map(function(c){return[c,c]}),i?i.c:CURRG[p]||moeda)+'</div></div><button type="button" class="save">'+E_("Salvar imóvel")+'</button>'+(i?'<button type="button" class="gn-lnk im-x">'+E_("Excluir imóvel")+'</button>':""),
+function imvForm(i,go){var P=[["IE",irPais("IE")],["BR",irPais("BR")],["",TT("Outro país")]],p=i?i.p:PF.nac==="BR"||PF.nac==="IE"?PF.nac:"",o=imvCard("Imóveis",i?"Editar {w}":"Novo {w}","imóvel",'<label>'+E_("Nome")+'</label><input type="text" data-t="n" maxlength="40" value="'+esc(i?i.n:"")+'" placeholder="'+E_("Ex.: Apartamento em Dublin")+'"><div class="im-2"><div><label>'+E_("País")+'</label>'+imvBar("p",P,p)+'</div><div class="im-d"><label>'+E_("Data da compra")+'</label>'+imvDate("imd",i&&i.d)+'</div></div><label>'+E_("Valor da compra")+'</label><div class="vrow"><input type="text" inputmode="numeric" placeholder="0,00" autocomplete="off" data-n="'+(i?i.v:0)+'"><div class="cuw">'+imvBar("c",["EUR","USD","BRL","GBP","JPY","MXN","CHF"].map(function(c){return[c,c]}),i?i.c:CURRG[p]||moeda)+'</div></div><button type="button" class="save">'+E_("Salvar imóvel")+'</button>'+(i?'<button type="button" class="gn-lnk im-x">'+E_("Excluir imóvel")+'</button>':""),
   function(r){if(!i){i={id:imvId(),N:[]};IMV.push(i)}Object.assign(i,{n:r.n,p:r.p,c:r.c,d:r.d,v:r.v});if(go)go(i)});
  if(i)o.querySelector(".im-x").onclick=function(){o.remove();gqDlg({ic:"wr",t:"Excluir este imóvel?",h:H_("{i} e as notas dele saem do app. Os gastos em Transações e os comprovantes deles continuam.",{i:"<b>"+esc(i.n)+"</b>"}),rows:[["Notas",String(i.N.length)]],ok:"Excluir imóvel",go:function(){IMV=IMV.filter(function(x){return x!==i});i.N.forEach(imvFile);kSave();render()}});Q("gqdlg").style.zIndex=95}}
 /* o arquivo só sai do aparelho quando nada mais usa */
 function imvFile(t){if(t.cp&&!cpUsed(t.cp))cpDrop(t.cp)}
-function imvSell(i){var o=imvCard(i.n,"Informar {w}","venda",'<div class="im-2"><div><label>'+E_("Data da venda")+'</label>'+imvDate("imd",i.sd)+'</div><div><label>'+E_("Valor da venda")+'</label><input type="text" inputmode="numeric" placeholder="0,00" autocomplete="off" data-n="'+(i.sv||0)+'"></div></div><p class="gmtx">'+H_("As notas deste imóvel ficam guardadas até {d}. Antes disso, o app não sugere apagar nenhuma.",{d:"<b></b>"})+'</p><p class="gmtx">'+E_("O app não calcula o imposto da venda. Leve o PDF ao contador: as isenções dependem do seu caso.")+'</p><button type="button" class="save">'+E_("Salvar venda")+'</button>'+(i.sd?'<button type="button" class="gn-lnk im-x">'+E_("Excluir venda")+'</button>':""),function(r){i.sd=r.d;i.sv=r.v},i.c),f=function(){o.querySelector(".gmtx b").textContent=TF("dezembro de {y}",{y:cpFim(Q("imd").value.slice(0,4)||new Date().getFullYear())})};f();o.addEventListener("input",f);if(i.sd)o.querySelector(".im-x").onclick=function(){o.remove();delete i.sd;delete i.sv;kSave();render()}}
+function imvSell(i){var o=imvCard(i.n,"Informar {w}","venda",'<div class="im-2"><div class="im-d"><label>'+E_("Data da venda")+'</label>'+imvDate("imd",i.sd)+'</div><div><label>'+E_("Valor da venda")+'</label><input type="text" inputmode="numeric" placeholder="0,00" autocomplete="off" data-n="'+(i.sv||0)+'"></div></div><p class="gmtx">'+H_("As notas deste imóvel ficam guardadas até {d}. Antes disso, o app não sugere apagar nenhuma.",{d:"<b></b>"})+'</p><p class="gmtx">'+E_("O app não calcula o imposto da venda. Leve o PDF ao contador: as isenções dependem do seu caso.")+'</p><button type="button" class="save">'+E_("Salvar venda")+'</button>'+(i.sd?'<button type="button" class="gn-lnk im-x">'+E_("Excluir venda")+'</button>':""),function(r){i.sd=r.d;i.sv=r.v},i.c),f=function(){o.querySelector(".gmtx b").textContent=TF("dezembro de {y}",{y:cpFim(Q("imd").value.slice(0,4)||new Date().getFullYear())})};f();o.addEventListener("input",f);o.addEventListener("change",f);if(i.sd)o.querySelector(".im-x").onclick=function(){o.remove();delete i.sd;delete i.sv;kSave();render()}}
 function imvOp(k,p,b,s){return'<button type="button" class="im-o" data-op="'+k+'">'+(p.indexOf("<svg")===0?p:IMI(p))+'<span><b>'+E_(b)+'</b><small>'+E_(s)+'</small></span><i>›</i></button>'}
 function imvAdd(i){var o=gmOv("imva",gmHead(i.n,H_("Juntar {w}",{w:EM("nota")}),1)+'<div class="gmb">'+imvOp("cp",CPCLIP,"Dos meus comprovantes","Escolha entre os que já estão no app")+imvOp("nv",'<path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/>',"Nota nova ou antiga","Foto, galeria ou PDF. Não cria um gasto")+'<button type="button" class="cancel" data-gmx="1">'+E_("Cancelar")+'</button></div>');kGmX(o);
  o.addEventListener("click",function(e){var b=e.target.closest("[data-op]");if(!b)return;o.remove();if(b.dataset.op==="nv"){cpAttach(function(id){imvNota(i,null,{cp:id})});return}
@@ -7660,7 +7667,7 @@ function imvPick(ey,t,w,L,vz,fn){var I=L.map(function(x){return{x:x,d:irDate(x),
  o.querySelector("input").oninput=function(){dr(irNorm(this.value).trim())};o.querySelector(".im-l").onclick=function(e){var b=e.target.closest("[data-i]");if(b){if(fn(I[+b.dataset.i].x,o)!==false)o.remove()}}}
 /* nota: nova (n com o arquivo) ou editar (t); o arquivo muda em T e só vai para a nota ao salvar */
 function imvNota(i,t,n){var T=Object.assign({k:"o",n:"",p:"",d:"",v:0},t||n),hint=function(k){return k!=="o"||!i.p?"":'<p class="dxhint"><i>i</i><span>'+H_(i.p==="IE"?"Na {p}, conserto e manutenção em geral não contam na venda.":"No {p}, a obra só conta com nota ou recibo.",{p:"<b>"+esc(irPais(i.p))+"</b>"})+'</span></p>'},
- o=imvCard(i.n,"Dados da {w}","nota",'<button type="button" class="im-f"></button><label>'+E_("O que é")+'</label>'+imvBar("k",Object.keys(IMK).map(function(k){return[k,TT(IMK[k])]}),T.k)+'<div class="im-h2">'+hint(T.k)+'</div><label>'+E_("Nome")+'</label><input type="text" data-t="n" maxlength="60" value="'+esc(T.n)+'" placeholder="'+E_("Ex.: Cozinha nova")+'"><label>'+E_("Prestador")+' <small>'+E_("(opcional)")+'</small></label><input type="text" data-t="p" data-op="1" maxlength="60" value="'+esc(T.p)+'"><div class="im-2"><div><label>'+E_("Data")+'</label>'+imvDate("imd",T.d)+'</div><div><label>'+E_("Valor")+' <small>('+i.c+')</small></label><input type="text" inputmode="numeric" placeholder="0,00" autocomplete="off" data-n="'+(T.v||0)+'"></div></div><button type="button" class="save">'+E_("Salvar nota")+'</button>'+(t?'<button type="button" class="gn-lnk im-x">'+E_("Excluir nota")+'</button>':""),
+ o=imvCard(i.n,"Dados da {w}","nota",'<button type="button" class="im-f"></button><label>'+E_("O que é")+'</label>'+imvBar("k",Object.keys(IMK).map(function(k){return[k,TT(IMK[k])]}),T.k)+'<div class="im-h2">'+hint(T.k)+'</div><label>'+E_("Nome")+'</label><input type="text" data-t="n" maxlength="60" value="'+esc(T.n)+'" placeholder="'+E_("Ex.: Cozinha nova")+'"><label>'+E_("Prestador")+' <small>'+E_("(opcional)")+'</small></label><input type="text" data-t="p" data-op="1" maxlength="60" value="'+esc(T.p)+'"><div class="im-2"><div class="im-d"><label>'+E_("Data")+'</label>'+imvDate("imd",T.d)+'</div><div><label>'+E_("Valor")+' <small>('+i.c+')</small></label><input type="text" inputmode="numeric" placeholder="0,00" autocomplete="off" data-n="'+(T.v||0)+'"></div></div><button type="button" class="save">'+E_("Salvar nota")+'</button>'+(t?'<button type="button" class="gn-lnk im-x">'+E_("Excluir nota")+'</button>':""),
   function(r){var a=t&&{cp:t.cp};if(!t){t={id:imvId()};i.N.push(t)}Object.assign(t,{k:r.k,n:r.n,p:r.p,d:r.d,v:r.v});if(T.cp)t.cp=T.cp;else delete t.cp;delete CPN[t.cp];if(a)imvFile(a);gnToast(TT("Nota guardada."))},i.c);
  o.id="imvn";o.dd=function(k,v){o.querySelector(".im-h2").innerHTML=hint(v)};
  o.up=function(){var b=o.querySelector(".im-f");b.innerHTML=T.cp?imvTh(T.cp)+'<span><b>'+E_("Comprovante")+'</b><small>'+E_("Toque para ver, baixar ou trocar")+'</small></span>':CPCLIP+'<span><b>'+E_("Anexar comprovante")+'</b><small>'+E_("Foto, galeria ou PDF")+'</small></span>';imvMini(o)};o.up();
