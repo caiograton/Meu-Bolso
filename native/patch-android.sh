@@ -285,6 +285,8 @@ public class MainActivity extends BridgeActivity {
         if (changed) content.setPadding(sys.left, tp, sys.right, bp);
         setHeight(top, sys.top);
         setHeight(bottom, InsetMath.bottomBarHeight(imeVisible, sys.bottom));
+        // O sistema já encolheu a janela para o teclado: a faixa preta subiria junto e apareceria no meio da tela.
+        bottom.setVisibility(loc[1] + content.getHeight() > screenHeight() - sys.bottom ? View.VISIBLE : View.INVISIBLE);
         return changed;
     }
 }

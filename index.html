@@ -579,7 +579,7 @@ nav .tt{position:relative;display:inline-block}
 #rmlbk .rmset{padding:0 2px 6px}.rmnx{margin-top:12px;color:var(--muted);font-size:calc(13px*var(--fs))}.rmnx:first-letter{text-transform:uppercase}
 .rmw{margin-top:10px;border-radius:12px;background:rgba(201,165,90,.14);padding:10px 12px;font-size:calc(13px*var(--fs));color:var(--text)}.rmw .gn-lnk{margin:6px 0 0;padding:0;text-align:left;color:var(--navy);text-decoration:none;font-weight:800}
 #rmlbk .rmlab{font-size:calc(11px*var(--fs))}#rmlbk .rmtime{font-size:calc(13px*var(--fs))}#rmlbk .rmwk button,#rmlbk .rmdm button{font-size:calc(13px*var(--fs))}
-.gmov{position:absolute;inset:0;z-index:85;display:flex;align-items:center;justify-content:center;padding:max(16px,var(--st)) 16px max(16px,var(--sb));background:rgba(30,12,16,.38);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);opacity:0;transition:opacity .2s}.gmov.on{opacity:1}
+.gmov{position:absolute;inset:0;z-index:85;display:flex;align-items:center;justify-content:center;padding:max(16px,var(--st)) 16px max(16px,var(--sb));background:rgba(30,12,16,.38);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);opacity:0;transition:opacity .2s}.gmov.on{opacity:1}.gmov>:first-child,#gbg .sheet{will-change:transform}
 .gmc{width:100%;max-width:400px;max-height:calc(100% - 8px);overflow-y:auto;background:var(--bg);border-radius:24px;box-shadow:0 24px 60px rgba(20,6,10,.45);font-size:calc(13px*var(--fs));color:var(--text);animation:qcin .25s ease}
 .gmh{background:#7B1F2A;color:#fff;padding:16px 18px 4px;position:relative}
 .gmx{position:absolute;right:14px;top:14px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;border:0;padding:0;line-height:1}
@@ -6792,18 +6792,20 @@ function hiGlue(root){(root||document).querySelectorAll(".hi[data-hk]").forEach(
 
 /* v0287: janelas centrais (meta, avisos do Plus…) não pulam quando o teclado abre ou fecha:
    a camada fica com a altura cheia da tela e só o cartão sobe o necessário, deslizando */
-(function(){var MAX=innerHeight,raf=0,still=0;
+(function(){var MAX=innerHeight,still=0;
  function ovs(){return[].slice.call(document.querySelectorAll("#gbg.open,.gmov"))}
  function card(o){return o.id==="gbg"?o.querySelector(".sheet"):o.querySelector(".gmc")||o.firstElementChild}
- function fit(){raf=0;if(innerHeight>MAX)MAX=innerHeight;clearTimeout(still);still=setTimeout(function(){if(innerHeight<MAX&&innerHeight>MAX-150){MAX=innerHeight;q()}},300);/* a altura cheia só diminui com a tela parada (a do início pode ser maior); no meio do teclado subindo ou descendo, seguir a tela fazia o cartão pular */
-  var L=ovs(),A=Q("app");A.style.overflow=L.length?"clip":"";if(L.length&&A.scrollTop)A.scrollTop=0;/* com um cartão aberto, o navegador não empurra a tela inteira atrás do campo: só o cartão sobe */
-  L.forEach(function(o){var c=card(o);if(!c)return;o.style.bottom="auto";o.style.height=MAX+"px";
+ /* na hora: a camada fica com a altura cheia e o navegador não empurra a tela atrás do campo */
+ function hold(){var L=ovs(),A=Q("app");A.style.overflow=L.length?"clip":"";if(L.length&&A.scrollTop)A.scrollTop=0;L.forEach(function(o){o.style.bottom="auto";o.style.height=MAX+"px"})}
+ /* só com a tela parada: o Android passa por alturas erradas (com e sem a barra de botões) enquanto o teclado abre e fecha, e seguir essas alturas fazia o cartão pular e sumir */
+ function fit(){if(innerHeight>MAX-150)MAX=innerHeight;hold();
+  ovs().forEach(function(o){var c=card(o);if(!c)return;
   var cur=c._ky||0,now=new DOMMatrix(getComputedStyle(c).transform).m42,a=document.activeElement,ky=0;
   if(o.classList.contains("kbbot")&&innerHeight<MAX-120){/*v0291: balão inteiro acima do teclado*/for(var pe=o.parentElement;pe&&pe!==document.body;pe=pe.parentElement)if(pe.scrollTop)pe.scrollTop=0;var ot=o.getBoundingClientRect().top,t1=ot+c.offsetTop,b1=t1+c.offsetHeight;ky=(innerHeight-12)-b1;if(t1+ky<8)ky=8-t1}
   else if(a&&c.contains(a)&&/INPUT|TEXTAREA/.test(a.tagName)&&innerHeight<MAX-120){var r=a.getBoundingClientRect(),cr=c.getBoundingClientRect();var b0=r.bottom-now,t0=cr.top-now,lim=innerHeight-18;if(b0>lim)ky=-(b0-lim);if(t0+ky<8&&b0-(t0-8)<lim)ky=8-t0}
-  if(ky!==cur){c._ky=ky;c.style.transition="transform .22s cubic-bezier(.2,.8,.2,1)";c.style.transform=ky?"translateY("+ky+"px)":""}})}
- function q(){if(!raf)raf=requestAnimationFrame(fit)}
- addEventListener("resize",q);document.addEventListener("focusin",function(){setTimeout(q,60)});document.addEventListener("focusout",function(){setTimeout(q,60)});
+  if(ky!==cur){c._ky=ky;c.style.transition="transform .22s cubic-bezier(.2,.8,.2,1)";c.style.transform="translateY("+ky+"px)"}})}
+ function q(){hold();clearTimeout(still);still=setTimeout(fit,140)}
+ addEventListener("resize",q);document.addEventListener("focusin",q);document.addEventListener("focusout",q);
  addEventListener("orientationchange",function(){setTimeout(function(){MAX=innerHeight;q()},400)})})();
 
 /* ===== v0288: Lançamento automático — "Deu tudo certo?" e "Corrigir lançamento" em cartões =====
