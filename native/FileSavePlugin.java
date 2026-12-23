@@ -28,7 +28,8 @@ import java.io.OutputStream;
 /**
  * Salva um arquivo de verdade na pasta Downloads do aparelho (sem abrir o menu de compartilhar).
  * Android 10 ou mais novo: MediaStore (não precisa de permissão). Mais antigo: pasta pública + permissão de gravação.
- * Também recebe o backup aberto de fora (tocar no arquivo no WhatsApp/Drive/Arquivos ou compartilhar para o app)
+ * Também recebe o arquivo aberto ou compartilhado de fora: o backup, ou uma foto ou PDF para virar comprovante,
+ * nota de imóvel ou importação; o app confere o conteúdo e a pessoa diz o que é
  * e envia o backup com o tipo próprio, para outros apps saberem que é do Sigillum.
  */
 @CapacitorPlugin(
@@ -54,7 +55,7 @@ public class FileSavePlugin extends Plugin {
         return new File(getContext().getCacheDir(), "recebido.sgl");
     }
 
-    /** Copia uma vez (até 1 GB, por causa das fotos) só o arquivo que a pessoa escolheu abrir com o app; o endereço não é guardado e a cópia sai na próxima abertura. O app confere se é backup e pede a senha. */
+    /** Copia uma vez (até 1 GB, por causa das fotos) só o arquivo que a pessoa escolheu abrir com o app; o endereço não é guardado e a cópia sai na próxima abertura. O app confere o conteúdo: backup pede a senha; foto e PDF, a pessoa diz o que é. */
     private void recebido(Intent i) {
         if (i == null) return;
         Uri u = Intent.ACTION_VIEW.equals(i.getAction()) ? i.getData() : Intent.ACTION_SEND.equals(i.getAction()) ? (Uri) i.getParcelableExtra(Intent.EXTRA_STREAM) : null;
@@ -67,11 +68,21 @@ public class FileSavePlugin extends Plugin {
                 long t = 0;
                 for (int n; in != null && (n = in.read(k)) > 0; out.write(k, 0, n)) if ((t += n) > 1L << 30) throw new java.io.IOException("grande");
                 r.put("p", recv().getAbsolutePath());
+                r.put("n", nome(u));
             } catch (Exception e) {
                 recv().delete();
             }
             notifyListeners("backup", r, true);
         }).start();
+    }
+
+    /** Nome do arquivo, só para mostrar na tela. */
+    private String nome(Uri u) {
+        try (android.database.Cursor c = getContext().getContentResolver().query(u, new String[] { android.provider.OpenableColumns.DISPLAY_NAME }, null, null, null)) {
+            return c != null && c.moveToFirst() ? c.getString(0) : "";
+        } catch (Exception e) {
+            return "";
+        }
     }
 
     @PluginMethod
