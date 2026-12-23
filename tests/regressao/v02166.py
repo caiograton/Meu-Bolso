@@ -10,7 +10,7 @@ async def t_aviso_de_download_na_frente_do_comprovante(h):
     await h.pronto()
     await h.E("(async()=>{exFileSave=()=>true;window.Capacitor={Plugins:{FileSave:{save:async()=>({})}}};var c=document.createElement('canvas');c.width=300;c.height=400;"
               "c.getContext('2d').fillRect(0,0,300,400);var b=await new Promise(r=>c.toBlob(r,'image/jpeg'));"
-              "cpView(await cpPut(b),{t:'s',val:9,cat:'Alimentação',sub:'Mercado',desc:'Teste',y:2026,m:0,day:1})})()")
+              "cpView(await cpPut(b),{t:'s',val:9,cat:'Alimentação',sub:'Mercado',desc:'Teste',y:2026,m:0,day:1,dx:{}})})()")
     await h.espera(500)
     await h.E("[...document.querySelectorAll('#cpv button')].find(b=>/Baixar/.test(b.textContent)).click()")
     await h.espera(500)
