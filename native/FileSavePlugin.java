@@ -109,7 +109,7 @@ public class FileSavePlugin extends Plugin {
         if (name.length() > 120) name = name.substring(name.length() - 120);
         if (name.isEmpty()) name = "arquivo";
         String mime = call.getString("mime", "application/octet-stream");
-        if (!mime.matches("application/pdf|image/jpeg|image/png|text/csv|application/json|text/plain|application/vnd\\.sigillum\\.backup")) mime = "application/octet-stream";
+        if (!mime.matches("application/pdf|image/jpeg|image/png|text/csv|application/json|text/plain|application/vnd\\.sigillum\\.backup|application/vnd\\.openxmlformats-officedocument\\.spreadsheetml\\.sheet")) mime = "application/octet-stream";
         String b64 = call.getString("data");
         if (b64.length() > 60_000_000) { call.reject("args"); return; }
         try {
@@ -183,7 +183,7 @@ public class FileSavePlugin extends Plugin {
         return f.getCanonicalPath().startsWith(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).getCanonicalPath() + File.separator) ? f : null;
     }
 
-    /** Abre no leitor de PDF um arquivo que este app acabou de salvar em Downloads (Android 10 ou mais novo). */
+    /** Abre no leitor de PDF ou de planilhas um arquivo que este app acabou de salvar em Downloads (Android 10 ou mais novo). */
     @PluginMethod
     public void open(PluginCall call) {
         Uri x = dlUri(call.getString("uri"));
@@ -193,7 +193,8 @@ public class FileSavePlugin extends Plugin {
         }
         try {
             Intent i = new Intent(Intent.ACTION_VIEW);
-            i.setDataAndType(x, "application/pdf");
+            String t = getContext().getContentResolver().getType(x);
+            i.setDataAndType(x, t != null && t.matches("text/.*csv.*|text/comma-separated-values|application/vnd\\.openxmlformats-officedocument\\.spreadsheetml\\.sheet") ? t : "application/pdf");
             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
             getContext().startActivity(i);
             call.resolve();

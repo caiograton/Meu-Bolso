@@ -7,6 +7,7 @@ GRAVA = ("window.LK=[];window.RK=1;(function f(){if(!RK)return;var o=document.qu
 async def t_cartao_parado_com_o_teclado(h):
     """O Android passa por alturas erradas (com e sem a barra de botões): o cartão não segue e o fundo não muda."""
     await h.pg.set_viewport_size(dict(width=360, height=708))
+    await h.pg.reload()  # o app precisa abrir já nesta altura, como no celular
     await h.pronto("IMV=[{id:1,n:'Casa',p:'IE',c:'EUR',d:'2026-08-23',v:450000,N:[]}];imvForm(IMV[0],function(){})")
     await h.espera(500)
     for nome, js, alturas in (('abrir', "Q('imdT').focus()", (362, 410)), ('fechar', "document.activeElement.blur()", (756, 600, 708))):
