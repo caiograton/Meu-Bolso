@@ -42,7 +42,7 @@ async def t_lista_gratis_e_planilha_de_uma_aba(h):
 
 async def t_etiqueta_em_tudo_que_e_do_plus(h):
     """No grátis, cada função do Plus mostra a etiqueta; com o Plus, nenhuma aparece. Função nova em PLK precisa entrar aqui."""
-    onde = {'au': "#clist [data-cv='14'] .px-chip", 'imp': "#clist [data-cv='10'] .px-chip", 'pdf': "#exfm [data-ef=pdf] .px-chip", 'xls': "#exfm [data-ef=xlsx] .px-chip",
+    onde = {'au': "#clist [data-cv='14'] .px-chip", 'imp': "#cvim .hrow .px-chip", 'xlp': "#cvim .hrow .px-chip", 'pdf': "#exfm [data-ef=pdf] .px-chip", 'xls': "#exfm [data-ef=xlsx] .px-chip",
             'send': "#cv5 [data-cxm] .px-chip", 'rate': ".swrw:has(#aron) .px-chip", 'voz': "#qkm .px-chip", 'ir': "#irpdf .px-chip", 'goal': "[data-newg] .px-chip", 'gedit': ".goal .gh .px-chip", 'imv': "#exvpl:not([hidden]) .px-chip"}
     await h.pronto(DADOS + "localStorage.setItem('vcsup','1');vcAvail=function(){return true};GQ.n=1;GQ.fix='e';goals=[{id:1,fr:1,name:'Viagem',target:2000,s0:300,deadline:'2099-06-30'}];PF.nac='IE';IR.on=true;IR.nat='BR'")
     chaves = sorted(await h.E("Object.keys(PLK)"))
