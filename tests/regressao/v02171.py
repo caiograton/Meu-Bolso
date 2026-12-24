@@ -1,4 +1,4 @@
-"""0.2.171: Excel e lista (CSV) em Gerar extrato, e a etiqueta do Plus em tudo o que é do Plus."""
+"""0.2.171: Excel e lista em Gerar extrato, e a etiqueta do Plus em tudo o que é do Plus."""
 import base64, io, re, zipfile
 
 DADOS = ("entries.length=0;[[2,'s',1300,'Custos Fixos','Aluguel','Aluguel'],[5,'s',64.2,'Custos Fixos','Mercado','=HYPERLINK(\"http://x\",\"a\")'],"
@@ -24,13 +24,20 @@ async def t_excel_valido_e_sem_formula_de_fora(h):
     assert '=HYPERLINK(' in jan and '&lt;b&gt;João' in jan, 'texto não saiu como texto'
 
 
-async def t_lista_csv_separador_e_formula(h):
-    """Em português: ponto e vírgula, vírgula decimal, e o texto que parece fórmula sai com apóstrofo."""
-    await h.pronto(DADOS)
-    L = (await gera(h, 'csv')).decode('utf-8-sig').split('\r\n')
-    assert L[1].startswith('02/01/2026;Aluguel;Saída;Custos Fixos;Aluguel;-1300,00;EUR;Não'), L[1]
-    assert ';"\'=HYPERLINK(""http://x"",""a"")";' in L[2], L[2]
-    assert ';"<b>João</b> & ""cia""; fim";Entrada;' in L[3], L[3]
+async def t_lista_gratis_e_planilha_de_uma_aba(h):
+    """A lista é uma planilha de verdade (o CSV abria bagunçado em alguns leitores), só com as colunas essenciais e sem cores."""
+    await h.pronto(DADOS + "entries[0].dx={k:'med',y:'IE'};Object.assign(entries[1],{cc:'BRL',rate:.16})")
+    z = zipfile.ZipFile(io.BytesIO(await gera(h, 'lista')))
+    f = z.read('xl/worksheets/sheet1.xml').decode()
+    cab = re.findall(r'<t[^>]*>(.*?)</t>', f.split('</row>')[0])
+    base = ['Data', 'Descrição', 'Tipo', 'Categoria', 'Subcategoria', 'Valor', 'Moeda']
+    assert cab == base + ['Valor original', 'Moeda original'], cab
+    assert '<v>64.2</v>' in f and '>BRL<' in f, 'o valor na moeda da compra precisa sair'
+    assert 'xl/worksheets/sheet2.xml' not in z.namelist() and '<f>' not in f and 's="3"' not in f and 's="4"' not in f, 'a lista tem só uma aba, sem fórmulas nem cores'
+    assert await h.E("[exName(EX.fm).slice(0,14),exName(EX.fm).slice(-5)]") == ['Lista-Sigillum', '.xlsx']
+    await h.E("delete entries[1].cc")
+    f = zipfile.ZipFile(io.BytesIO(await gera(h, 'lista'))).read('xl/worksheets/sheet1.xml').decode()
+    assert re.findall(r'<t[^>]*>(.*?)</t>', f.split('</row>')[0]) == base, 'sem compra em outra moeda, as duas colunas não aparecem'
 
 
 async def t_etiqueta_em_tudo_que_e_do_plus(h):
@@ -49,24 +56,26 @@ async def t_etiqueta_em_tudo_que_e_do_plus(h):
 
 async def t_gratis_ve_o_excel_e_baixa_so_a_lista(h):
     """Grátis: visualizar o Excel abre; baixar mostra o convite; a lista nunca mostra convite."""
-    await h.pronto(DADOS + "localStorage.setItem('plsim','free');plAfter();window.DV=[];exDeliver=async function(f,s){DV.push(f[0].name.split('.').pop()+(s?'+':''))};0")
+    await h.pronto(DADOS + "localStorage.setItem('plsim','free');plAfter();window.DV=[];exDeliver=async function(f,s){DV.push(f[0].name.split('-')[0]+(s?'+':''))};0")
     await gera(h, 'xlsx')
     await h.E("Q('exview').click()")
     assert await h.E("[!Q('exv').hidden,document.querySelectorAll('#exvs .xtb button').length,DV.length]") == [True, 3, 0]
     await h.E("Q('exvp').click()")
     assert await h.E("[!!Q('pllk'),DV.length]") == [True, 0], 'o Excel saiu sem o Plus'
-    await h.E("document.querySelector('#pllk .gn-2').click()")
-    assert await h.E("[!!Q('pllk'),DV.join(),EX.fm]") == [False, 'csv', 'xlsx']
-    await h.E("Q('exv').hidden=true"); await gera(h, 'csv')
+    await h.E("document.querySelector('#pllk .gn-2').click()"); await h.espera(300)
+    assert await h.E("[!!Q('pllk'),DV.join(),EX.fm]") == [False, 'Lista', 'xlsx']
+    await h.E("Q('exv').hidden=true"); await gera(h, 'lista')
     await h.E("DV=[];Q('exview').click();Q('exvsh').click();Q('exvp').click()"); await h.espera(300)
-    assert await h.E("[!!Q('pllk'),DV.join()]") == [False, 'csv+,csv'], 'a lista é grátis e não pode pedir o Plus'
+    assert await h.E("[!!Q('pllk'),DV.join()]") == [False, 'Lista+,Lista'], 'a lista é grátis e não pode pedir o Plus'
 
 
 async def t_planilha_sem_banco_nem_digitos_do_cartao(h):
     """Política, 5: a parcela do cartão sai com o número da parcela, nunca com o banco ou os dígitos."""
     await h.pronto(DADOS + "KC.c=[{id:1,bk:'Nubank',nk:'Meu roxo',br:'m',fin:'4821',lim:3000,fc:28,vc:5,col:'#7B1F2A',pm:'c',x:0,at:1}];KC.b=[{id:7,c:1,d:'Fogão',cat:'Conforto',sub:'Casa',v:300,n:3,y:2026,m:0,day:3,seen:0}];KC.p={};KC.n=50;render()")
-    c = (await gera(h, 'csv')).decode('utf-8-sig')
-    z = zipfile.ZipFile(io.BytesIO(await gera(h, 'xlsx')))
-    tudo = c + ''.join(z.read(n).decode() for n in z.namelist())
-    assert '1/3' in c and 'Fogão' in c, 'a parcela não saiu na lista'
+    tudo = ''
+    for f in ('xlsx', 'lista'):
+        z = zipfile.ZipFile(io.BytesIO(await gera(h, f)))
+        t = ''.join(z.read(n).decode() for n in z.namelist())
+        assert '1/3' in t and 'Fogão' in t, f + ': a parcela não saiu'
+        tudo += t
     assert not any(x in tudo for x in ('Nubank', 'Meu roxo', '4821')), 'dado do cartão no arquivo'
