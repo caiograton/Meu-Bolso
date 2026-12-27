@@ -17,7 +17,7 @@ async def t_balao_da_observacao_fecha(h):
     assert not await h.E(aberto), 'trocar de aba não fechou o balão'
     await h.pg.click('nav [data-t=lanc]'); await h.espera(400)
     await h.toca(LINHA + ' .obc'); await h.espera(300)
-    await h.pg.touchscreen.tap(380, 640); await h.espera(300)
+    await h.pg.touchscreen.tap(120, 60); await h.espera(300)
     assert not await h.E(aberto), 'tocar fora não fechou o balão'
     await h.toca(LINHA + ' .obc'); await h.espera(300)
     assert await h.E(aberto), 'o balão não abriu de novo'
