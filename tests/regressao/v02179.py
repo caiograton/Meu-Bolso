@@ -30,3 +30,17 @@ async def t_quando_o_teclado_fecha(h):
     assert await h.E("[!!Q('msc'),Q('msni').value]") == [True, 'Voar'] and not await h.E(F), 'tocar fora do cartão fecha só o teclado'
     await h.E("Q('msni').focus();0"); await h.pg.tap('#msc .sw.cust'); await h.espera(200); assert await h.E("isOpen('cpk')") and not await h.E(F)
     await h.E("cpClose();Q('msni').focus();0"); await h.pg.tap('#msc [data-mc=add]'); assert await h.E("!Q('msni')")
+
+
+async def t_lista_desliza_sem_voltar(h):
+    # vídeo do Caio de 28/12/2026: ao abrir, a lista subia e depois descia sozinha
+    await nova(h, 384, 775, 775); await h.E("""window.G=[];addEventListener('resize',function(e){if(e.isTrusted)setTimeout(function(){Q('msni').scrollIntoView({block:'center'})},0)},true);
+      (function f(){var n=Q('msni');if(n)G.push(Math.round(n.getBoundingClientRect().top));requestAnimationFrame(f)})();0""")
+    for _ in (1, 2):
+        for seq, foco in ((ABRE, 'focus'), (FECHA, 'blur')):
+            await h.E("G.length=0;Q('msni').%s();0" % foco)
+            for a in seq:
+                await h.pg.set_viewport_size(dict(width=384, height=a)); await h.espera(22)
+            await h.espera(500); g = await h.E("G"); d = {(b > a) - (b < a) for a, b in zip(g, g[1:]) if abs(a - b) > 1}
+            assert len(d) == 1, 'a lista foi e voltou: %s' % g
+            assert await h.E("(function(){var g=document.querySelector('#msc .gmb').getBoundingClientRect(),n=document.querySelector('#msc .nbox').getBoundingClientRect();return n.top>=g.top&&n.bottom<=g.bottom})()"), 'cores cobertas'
