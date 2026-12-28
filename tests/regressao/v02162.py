@@ -20,8 +20,8 @@ async def t_lista_de_categoria_nao_pisca(h):
     for a in (560, 590, 610):
         await h.pg.set_viewport_size({'width': 412, 'height': a})
         await h.espera(60)
-        pos.append(await h.E("Q('bfc').getBoundingClientRect().top"))
-    assert max(pos) - min(pos) < 40, 'o formulário pulou ao fechar o teclado: %s' % pos
+        pos.append(await h.E("[document.querySelector('#bg .lcbd').scrollTop+document.querySelector('#bg .sheet').scrollTop,Q('bfc').getBoundingClientRect().bottom<innerHeight]"))
+    assert min(p[0] for p in pos) > 100 and all(p[1] for p in pos), 'o formulário voltou ao topo ao fechar o teclado: %s' % pos  # desde a 0.2.179 o app muda de altura uma vez só
     await h.pg.set_viewport_size({'width': 412, 'height': 892})
     await h.E("document.querySelector('#bg .lcbd').scrollTop=0")
     await h.espera(200)
