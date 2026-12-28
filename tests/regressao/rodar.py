@@ -61,6 +61,7 @@ async def roda_um(p, nome, fn, chrome):
         erros = []
         pg.on('pageerror', lambda e: erros.append(str(e)))
         await pg.goto(APP)
+        await pg.wait_for_function("typeof HELP!=='undefined'", timeout=10000)  # espera o app terminar de abrir
         h = H(pg, await c.new_cdp_session(pg))
         await fn(h)
         assert not erros, 'erro de JavaScript: ' + erros[0]
