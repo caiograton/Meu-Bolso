@@ -57,3 +57,12 @@ async def t_escolher_todos_so_o_encontrado(h):
 async def t_milhares_sem_travar(h):
     await abre(h); await h.E("for(var i=0;i<10000;i++)entries.push({id:1000+i,t:'s',cat:'Conforto',sub:'Restaurante',val:5,desc:'',goal:'',cc:null,rate:1,y:2026-i%8,m:i%12,day:i%28+1});render();msSet({});0")
     t = await h.E("(function(){var a=performance.now();msDo('all');for(var i=0;i<5;i++)document.querySelectorAll('.bf-r .item')[i].click();return(performance.now()-a)/6})()"); assert t < 250, 'cada toque levou %d ms' % t
+
+
+async def t_espaco_antes_do_trecho_dourado(h):
+    # confirmado pelo Caio em 28/12/2026: "Estorno Tesco" aparecia como "EstornoTesco"
+    await abre(h); await h.E("entries[0].desc='de Simone Graton';BF={q:'simone'};render();0"); await h.espera(200)
+    r = await h.E("""(function(){var m=document.querySelector('.bf-r mark'),p=m.previousSibling,g=document.createRange();if(!p||!/ $/.test(p.data))return[m.textContent,'sem espaço no texto'];
+      g.setStart(p,0);g.setEnd(p,p.data.trimEnd().length);var s=document.createElement('span');s.textContent='a a';s.style.whiteSpace='pre';m.parentNode.appendChild(s);var w=s.getBoundingClientRect().width;s.textContent='aa';w-=s.getBoundingClientRect().width;s.remove();
+      return[m.textContent,m.getBoundingClientRect().left-g.getBoundingClientRect().right,w]})()""")
+    assert r[0] == 'Simone' and isinstance(r[1], (int, float)) and r[1] >= r[2] * .8, 'o trecho dourado cobre o espaço: %s' % r
