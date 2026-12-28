@@ -53,3 +53,11 @@ def _abre_em(l):
 
 for _l in ('en-US', 'es-MX', 'ja-JP', 'de-DE', 'fr-FR', 'pl-PL', 'it-IT', 'pt-PT'):
     globals()['t_abre_em_' + _l[:2] + _l[3:]] = _abre_em(_l)
+
+
+async def t_editar_mantem_a_moeda(h):
+    # confirmado pelo Caio em 28/12/2026: editar um gasto de 100 zł e salvar virava € 100
+    await abre(h)
+    for c in ('PLN', 'ARS'):   # ARS está fora das 30, mas chega pelos avisos do banco
+        r = await h.E("""(function(){var e=entries[0];e.cc='%s';e.rate=.2357;e.val=100;render();openSheet(e.id);var f=Q('fcu').value;Q('save').click();return[f,entries[0].cc,entries[0].val,entries[0].rate]})()""" % c)
+        assert r == [c, c, 100, .2357], 'a moeda se perdeu ao editar: %s' % r
