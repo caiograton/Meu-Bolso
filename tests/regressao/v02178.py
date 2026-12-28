@@ -18,7 +18,7 @@ async def t_barra(h):
 
 async def t_tudo_visivel_com_teclado(h):
     for w, a, k, fs in ((384, 775, 463, 1), (360, 616, 366, 1), (360, 616, 366, 1.36)):
-        await nova(h, w, a, k); await h.E("setFs('%s');0" % fs); await h.E("dispatchEvent(new Event('resize'));0"); await h.espera(400)
+        await nova(h, w, a, a); await h.E("setFs('%s');0" % fs); await h.pg.set_viewport_size(dict(width=w, height=k)); await h.espera(600)
         r = await h.E("""(function(){var v=function(e){var r=e.getBoundingClientRect();return r.bottom<=innerHeight&&e.contains(document.elementFromPoint(r.left+r.width/2,r.top+4))&&e.contains(document.elementFromPoint(r.left+r.width/2,r.bottom-4))};
           return[Q('msc').querySelector('h3').getBoundingClientRect().top>0,v(Q('msni')),v(document.querySelector('#msc [data-mc=add]')),[].every.call(document.querySelectorAll('#msc .tgsw button'),v)]})()""")
         assert r == [True] * 4, 'coberto em %dx%d letra %s: %s' % (w, k, fs, r)
