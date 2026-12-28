@@ -37,3 +37,19 @@ async def t_voltar_por_etapas(h):
     await h.E("goBack();0"); assert await h.E(VE) == [True, False, True, False], 'o segundo fecha só o campo'
     await h.E("goBack();0"); assert await h.E(VE) == [False, False, True, False]
     await h.E("goBack();0"); assert await h.E("MS===null")
+
+
+async def t_cor_personalizada(h):
+    # cpSet existia duas vezes (cor e comprovante): o editor de cor não abria em nenhuma tela
+    await nova(h); await h.pg.set_viewport_size(dict(width=384, height=775)); await h.espera(400); await h.pg.tap('#msc .sw.cust'); await h.espera(400)
+    assert await h.E("isOpen('cpk')") and await h.E("Q('cpk').contains(document.elementFromPoint(190,600))"), 'o editor não abriu por cima do cartão'
+    await h.E("goBack();0"); assert await h.E("!isOpen('cpk')&&Q('msni').value==='Voar'"), 'voltar deve fechar só o editor'
+    await h.pg.tap('#msc .sw.cust'); await h.E("Q('cphex').value='123456';Q('cphex').oninput();Q('cpok').click();0"); assert (await h.E("QC.sc")).lower() == '#123456'
+    await h.pg.tap('#msc [data-mc=add]'); assert (await h.E("SCOL[Object.keys(SCOL).filter(function(k){return/Voar$/.test(k)})[0]]")).lower() == '#123456'
+
+
+async def t_nenhuma_funcao_repetida(h):
+    import re, collections, os
+    s = open(os.path.join(os.path.dirname(__file__), '..', '..', 'index.html'), encoding='utf-8').read()
+    r = [k for k, v in collections.Counter(re.findall(r'\nfunction ([\w$]+)\(', s)).items() if v > 1]
+    assert not r, 'funções com o mesmo nome: %s' % r
