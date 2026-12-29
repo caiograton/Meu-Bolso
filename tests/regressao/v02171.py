@@ -43,12 +43,12 @@ async def t_lista_gratis_e_planilha_de_uma_aba(h):
 async def t_etiqueta_em_tudo_que_e_do_plus(h):
     """No grátis, cada função do Plus mostra a etiqueta; com o Plus, nenhuma aparece. Função nova em PLK precisa entrar aqui."""
     onde = {'au': "#clist [data-cv='14'] .px-chip", 'imp': "#cvim .hrow .px-chip", 'xlp': "#cvim .hrow .px-chip", 'pdf': "#exfm [data-ef=pdf] .px-chip", 'xls': "#exfm [data-ef=xlsx] .px-chip",
-            'send': "#cv5 [data-cxm] .px-chip", 'rate': ".swrw:has(#aron) .px-chip", 'voz': "#qkm .px-chip", 'ir': "#irpdf .px-chip", 'goal': "[data-newg] .px-chip", 'gedit': ".goal .gh .px-chip", 'imv': "#exvpl:not([hidden]) .px-chip", 'cta': "[data-acn] .px-chip"}
+            'send': "#cv5 [data-cxm] .px-chip", 'rate': ".swrw:has(#aron) .px-chip", 'voz': "#qkm .px-chip", 'ir': "#irpdf .px-chip", 'goal': "[data-newg] .px-chip", 'gedit': ".goal .gh .px-chip", 'imv': "#exvpl:not([hidden]) .px-chip", 'cta': "[data-acn] .px-chip", 'prv': "#gt .ac-pv .px-chip"}
     await h.pronto(DADOS + "AC.a=[1,2,3].map(function(i){return{i:i,n:'A'+i,cu:'EUR',c:'#3E6A7A',d:i===3?1:0,v:1,s:'2026-01-01',x:1,k:''}});localStorage.setItem('vcsup','1');vcAvail=function(){return true};GQ.n=1;GQ.fix='e';goals=[{id:1,fr:1,name:'Viagem',target:2000,s0:300,deadline:'2099-06-30'}];PF.nac='IE';IR.on=true;IR.nat='BR'")
     chaves = sorted(await h.E("Object.keys(PLK)"))
     assert chaves == sorted(onde), 'função do Plus sem etiqueta conferida: %s' % sorted(set(chaves) ^ set(onde))
     for gratis in (True, False):
-        await h.E("localStorage.setItem('plsim','%s');plAfter();showCfg(5);exOpen();plMark(Q('irpdf'));IVX={im:'Casa',blob:new Blob(['x']),pages:1,imgs:null};exView(IVX);Q('ctitle').insertAdjacentHTML('afterend','<div id=gt></div>');Q('gt').innerHTML=acHtml()+goalsHtml()" % ('free' if gratis else ''))
+        await h.E("localStorage.setItem('plsim','%s');plAfter();showCfg(5);exOpen();plMark(Q('irpdf'));IVX={im:'Casa',blob:new Blob(['x']),pages:1,imgs:null};exView(IVX);Q('ctitle').insertAdjacentHTML('afterend','<div id=gt></div>');Q('gt').innerHTML=acHtml()+goalsHtml()+pvNo(AC.a[0],{})" % ('free' if gratis else ''))
         for k, q in onde.items():
             assert await h.E("!!document.querySelector(%r)" % q) == gratis, '%s: etiqueta %s' % (k, 'faltando no grátis' if gratis else 'aparecendo no Plus')
         await h.E("Q('gt').remove();Q('exv').hidden=true;exClose()")
