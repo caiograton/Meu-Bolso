@@ -15,10 +15,10 @@ async def t_pesquisa_na_lista(h):
 
 
 async def t_moeda_do_app(h):
-    await abre(h); await h.E("Q('moeda').value='PLN';Q('moeda').onchange();0")
+    await abre(h); await h.E("window.TR=function(c){Q('moeda').value=c;Q('moeda').onchange();var o=Q('k94c');if(o)o.querySelector('.gn-2').click()};TR('PLN');0")
     assert (await h.E("[SYM(),fmtC(1234.5,'PLN'),fmtC(1,'SEK'),localStorage.getItem('moeda')]")) == ['zł', 'zł\u00a01.234,50', 'SEK\u00a01,00', 'PLN']
-    await h.E("Q('moeda').value='SEK';Q('moeda').onchange();0"); assert await h.E("SYM()") == 'kr'
-    assert await h.E("['PL','CA','BR','IE'].map(function(n){PF.nac=n;nacCur();return moeda})") == ['PLN', 'CAD', 'BRL', 'EUR']
+    await h.E("TR('SEK');0"); assert await h.E("SYM()") == 'kr'
+    assert await h.E("['PL','CA','BR','IE'].map(function(n){PF.nac=n;nacCur();var o=Q('k94c');if(o)o.querySelector('.gn-2').click();return moeda})") == ['PLN', 'CAD', 'BRL', 'EUR']
 
 
 async def t_cotacao_com_casas_suficientes(h):
