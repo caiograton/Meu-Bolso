@@ -4875,7 +4875,7 @@ function vcMSave(){var its=[].slice.call(document.querySelectorAll("#vcm .vcm-it
 /* ===== Importar extrato e regras automáticas ===== */
 var IM=null,IMBUSY=false,IMSUBQ=null,ARED=null;
 /*LEITORES:INI*/
-var LEITORES_V="extrato-0-avisos-8-2c5f99ab";
+var LEITORES_V="extrato-0-avisos-8-3920492c";
 /* Sigillum · motor de leitura de extratos.
    Lê CSV, Excel (.xlsx), OFX e PDF (AIB, Revolut, Wise e leitor genérico) dentro do aparelho.
    Não guarda nada e não acessa a rede: recebe o arquivo, devolve as linhas.
@@ -4990,29 +4990,32 @@ function imAib(pages){var out=[],cur="",pend=[],last=null,RE=/^(\d{1,2}) ([A-Za-
    var ds=(pend.concat(dline?[dline]:[])).join(" ").replace(/^(VDP|VDC|VDA)-/,"").replace(/\s+/g," ").trim();
    var ob={date:cur,desc:ds||"Lançamento",amt:amt,cur:"EUR",id:""};if(bl){var bv=imNum(bl.v);if(!isNaN(bv))ob.bal=bv}out.push(ob);pend=[]})});
  return out}
-function imRevolut(pages){var out=[],cur="",RE=/^(\d{1,2}) ([A-Za-z]{3,9}) (\d{4})$/,AM=/^-?[€$£]?-?[\d,]+\.\d{2}$/,last=null;
- pages.forEach(function(rows){var cols=null,inT=false;last=null;
+function imRevolut(pages){var out=[],cur="",fora=false,cols=null,RE=/^(?:(\d{1,2}) )?([A-Za-z]{3,9}) (?:(\d{1,2}), )?(\d{4})$/,AM=/^-?[€$£]?-?[\d,]+\.\d{2}$/,last=null;
+ /* página sem o cabeçalho da tabela usa as colunas da anterior */
+ pages.forEach(function(rows){var inT=!!cols;last=null;
   rows.forEach(function(r){var t=r.t,items=r.a;
+   if(/^\w+ transactions from |^Reverted from |^Pending from /.test(t))fora=!/^Account/.test(t);
+   if(fora)return;
    if(/^Date\s+Description\s+Money out/.test(t)){var c={};items.forEach(function(it){var k=it.s.trim();if(k==="Money out")c.out=it.x+it.w;else if(k==="Money in")c.inn=it.x+it.w;else if(k==="Balance")c.bal=it.x+it.w});if(c.out&&c.inn){cols=c;inT=true}return}
    if(!inT)return;
    if(/^Report lost or stolen card|^© \d{4} Revolut/.test(t)){inT=false;return}
-   var first=items[0],m=first&&first.x<100&&first.s.trim().match(RE),mo=m&&IMON[imNorm(m[2]).slice(0,3)];
+   var first=items[0],m=first&&first.x<100&&first.s.trim().match(RE),mo=m&&(m[1]||m[3])&&IMON[imNorm(m[2]).slice(0,3)];
    var am=[],det=[];items.forEach(function(it){var s=it.s.trim();if(it.x>=cols.out-90&&AM.test(s))am.push({v:s.replace(/[€$£]/g,""),e:it.x+it.w});else if(!(m&&mo&&it===first))det.push(s)});
    var dl=det.join(" ").replace(/\s+/g," ").trim();
-   if(m&&mo){cur=imMk(m[3],mo,m[1]).iso;last=null}
+   if(m&&mo){cur=imMk(m[4],mo,m[1]||m[3]).iso;last=null}
    if(am.length&&cur&&(m&&mo||dl)){var o=null,i=null,bb=null;am.forEach(function(a){var d1=Math.abs(a.e-cols.out),d2=Math.abs(a.e-cols.inn),d3=cols.bal?Math.abs(a.e-cols.bal):1e9;if(d1<=d2&&d1<=d3)o=a;else if(d2<d1&&d2<=d3)i=a;else if(d3<d1&&d3<d2)bb=a});
     var amt=o?-Math.abs(imNum(o.v)):i?Math.abs(imNum(i.v)):null;
-    if(amt!=null&&!isNaN(amt)){last={date:cur,desc:dl||"Lançamento",amt:amt,cur:"EUR",id:""};if(bb){var bv=imNum(bb.v);if(!isNaN(bv))last.bal=bv}out.push(last)}return}
+    if(amt!=null&&!isNaN(amt)&&(mo||bb)){last={date:cur,desc:dl||"Lançamento",amt:amt,cur:"EUR",id:""};if(bb){var bv=imNum(bb.v);if(!isNaN(bv))last.bal=bv}out.push(last)}return}
    // continuation lines (Reference/From/To/Card…) are ignored
   })});
  return out}
 var IMMON={January:1,February:2,March:3,April:4,May:5,June:6,July:7,August:8,September:9,October:10,November:11,December:12};
-function imWise(lines){var AMT=/^\s*(\S.*?)\s{2,}(-?[\d,]+\.\d{2})\s+([\d,]+\.\d{2})\s*$/,DT=/^\s*(January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2}), (\d{4}) \|(.*)$/,HD=/^(Card transaction|Received money|Sent money|Paid to|Converted|Wise |Interest|Fee|Refund|Cash|Direct|Incoming|Outgoing|[A-Z])/;
+function imWise(lines){var AMT=/^\s*(\S.*?)\s{2,}(-?[\d,]+\.\d{2})\s+([\d,]+\.\d{2})\s*$/,DT=/^\s*(?:(\d{1,2}) )?(January|February|March|April|May|June|July|August|September|October|November|December)(?: (\d{1,2}),)? (\d{4}) \|(.*)$/,HD=/^(Card transaction|Received money|Sent money|Paid to|Converted|Wise |Interest|Fee|Refund|Cash|Direct|Incoming|Outgoing|[A-Z])/;
  var rows=[],cur=null,cu=((lines.join("\n").match(/\b([A-Z]{3}) [Ss]tatement\b/)||[])[1])||"";
  lines.forEach(function(ln){var m=ln.match(AMT);
   if(m&&HD.test(m[1])&&!DT.test(ln)){cur={head:m[1].trim(),amt:imNum(m[2]),bal:imNum(m[3]),cont:[]};rows.push(cur);return}
   var d=ln.match(DT);
-  if(d&&cur&&cur.iso==null){cur.iso=imMk(d[3],IMMON[d[1]],d[2]).iso;d[4].split("|").forEach(function(p){p=p.trim();if(p.indexOf("Transaction:")===0)cur.id=p.slice(12).trim()});return}
+  if(d&&cur&&cur.iso==null){cur.iso=imMk(d[4],IMMON[d[2]],d[1]||d[3]).iso;d[5].split("|").forEach(function(p){p=p.trim();if(p.indexOf("Transaction:")===0)cur.id=p.slice(12).trim()});return}
   if(cur&&cur.iso==null&&ln.trim()&&!AMT.test(ln))cur.cont.push(ln.trim())});
  return rows.filter(function(r){return r.iso&&!isNaN(r.amt)}).map(function(r){var h=r.head+(r.cont.length&&!/^Reference/.test(r.cont[0])?" "+r.cont.join(" "):""),ds=h,m;
   if(m=h.match(/^Card transaction of [-\d.,]+ \w+ issued by (.*)$/))ds=m[1];
@@ -5294,6 +5297,8 @@ async function imRead(f){if(f.size>25e6)throw 0;var nm=f.name||"",ext=(nm.split(
   else if(/Revolut/.test(all)&&/Date\s+Description\s+Money out/.test(all)){tx=imRevolut(PG);cur=((all.match(/\b([A-Z]{3}) Statement\b/)||[])[1])||"EUR";label="Revolut "+cur;tx.forEach(function(x){x.cur=cur})}
   else if(/Santander/.test(all)&&/Hist[óo]rico\s+Documento\s+Valor/.test(all)){tx=imSantander(L);cur="BRL";label="Santander"}
   else if(/Ita\u00fa|itau\.com/i.test(all)&&/Extrato conta corrente/.test(all)&&/Lan\u00e7amentos\s+Descri\u00e7\u00e3o\s+Valor/.test(all)){tx=imItau(PG);cur="BRL";label="Itaú"}
+  else if(/Bradesco/.test(all)&&/Data\s+Hist\u00f3rico\s+Docto\.\s+Cr\u00e9dito/.test(all)){tx=imBradesco(PG);cur="BRL";label="Bradesco"}
+  else if(/Nu Pagamentos/.test(all)&&/^Movimenta\u00e7\u00f5es$/m.test(all)&&/Total de (entradas|sa\u00eddas)/.test(all)){tx=imNuConta(PG,all);cur="BRL";label="Nubank"}
   else if(/Banco Inter/.test(all)&&/Saldo do dia/.test(all)){tx=imInter(L);cur="BRL";label="Banco Inter"}
   else if(/Allied Irish Banks/.test(all)&&/Date\s+Details\s+Debit/.test(all)){tx=imAib(PG);cur="EUR";label="AIB EUR"}
   /* sem leitor próprio, ou o leitor próprio não achou nada (formato novo do mesmo banco): vai para o leitor genérico */
@@ -5316,6 +5321,31 @@ function imInter(L){var out=[],cur="",pend="",H=/^(\d{1,2}) de ([A-Za-z\u00c0-\u
   if(!r){if(t&&!/^\(bloqueado|^Saldo |^R\$/.test(t))pend=(pend+" "+t).trim();return}
   var d=((pend?pend+" ":"")+r[1]).replace(/"Cp :\d+-([^"]*)"/,"$1").replace(/"No estabelecimento ([^"]*)"/,"$1").replace(/"/g,"").replace(/\s+/g," ").trim(),a=Number(r[3].replace(/\./g,"").replace(",","."));pend="";
   if(!(a>=0))return;out.push({date:cur,desc:d||"Lançamento",amt:r[2]?-a:a,cur:"BRL",id:"",bal:(r[4]?-1:1)*Number(r[5].replace(/\./g,"").replace(",","."))})});
+ return imFecha(out)}
+/* Bradesco: cada lançamento é a linha do documento e dos valores; o tipo vem na linha de cima e o detalhe na de baixo (a mais perto) */
+function imBradesco(pages){var out=[],cur="",N=function(v){return Number(v.replace(/[\s.]/g,"").replace(",","."))},AM=/^-?\s?[\d.]+,\d{2}$/;
+ pages.forEach(function(rows){var c=null,R=[],T=[];
+  rows.forEach(function(r){var it=r.a;
+   if(/^Data\s+Hist\u00f3rico\s+Docto/.test(r.t)){c={};it.forEach(function(i){var k=i.s.trim().charAt(0);if("CS".indexOf(k)>=0||/^D\u00e9/.test(i.s))c[k]=i.x+i.w;if(k==="H")c.h=i.x});return}
+   if(!c)return;if(/^Total\b/.test(r.t)){c=null;return}
+   var v=it.filter(function(i){return AM.test(i.s.trim())}),d=it[0].s.trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+   if(d){var k=imMk(d[3],d[2],d[1]);if(k)cur=k.iso}
+   var tx=it.filter(function(i){return v.indexOf(i)<0&&i.x>=c.h-5&&!/^\d+$/.test(i.s.trim())}).map(function(i){return i.s.trim()}).join(" ");
+   if(v.length<2){if(tx)T.push({y:r.y,t:tx});return}
+   var a=v[0],e=a.x+a.w,b=v[v.length-1];R.push({y:r.y,d:cur,m:tx,p:[],amt:Math.abs(N(a.s))*(Math.abs(e-c.C)<Math.abs(e-c.D)?1:-1),bal:N(b.s)})});
+  T.forEach(function(t){var m=null;R.forEach(function(x){if(!m||Math.abs(x.y-t.y)<Math.abs(m.y-t.y))m=x});if(m)m.p.push(t.t)});
+  R.forEach(function(x){if(x.d&&x.amt)out.push({date:x.d,desc:(x.m?[x.m]:[]).concat(x.p).join(" ").replace(/ (?:DES|REM(?:ET)?)[:.]\s*/,": ").replace(/ \d{2}\/\d{2}$/,"").trim()||"Lan\u00e7amento",amt:x.amt,cur:"BRL",id:"",bal:x.bal})})});
+ return imFecha(out)}
+/* conta do Nubank: o dia vem uma vez, "Total de entradas/sa\u00eddas" dá o sinal do grupo e não é lançamento; o rendimento só aparece no resumo */
+function imNuConta(pages,all){var out=[],cur="",sg=0,on=false,N=function(v){return Number(v.replace(/[\s.]/g,"").replace(",","."))},g=function(k){var m=all.match(new RegExp(k+"\\s+([+-]?\\s?[\\d.]+,\\d{2})"));return m?N(m[1]):NaN};
+ pages.forEach(function(rows){rows.forEach(function(r){var t=r.t,it=r.a,m;if(/^Movimenta\u00e7\u00f5es$/.test(t)){on=true;return}if(!on)return;
+  if(m=t.match(/^(\d{2}) ([A-Z]{3}) (\d{4})\b/)){var k=imMk(m[3],IMON[imNorm(m[2])],m[1]);if(k)cur=k.iso}
+  if(m=t.match(/Total de (entradas|sa\u00eddas)/)){sg=m[1]==="entradas"?1:-1;return}
+  var v=it[it.length-1].s.trim();if(!cur||!sg||it.length<2||!/^[\d.]+,\d{2}$/.test(v)||/^Saldo/.test(t))return;
+  var p=it.slice(0,-1).map(function(i){return i.s.trim()});out.push({date:cur,desc:(p[0]+(p.length>1?": "+p.slice(1).join(" ").split(" - \u2022")[0]:"")).replace(/\s+/g," "),amt:sg*N(v),cur:"BRL",id:""})})});
+ var f=all.match(/\ba (\d{1,2}) DE ([A-Z\u00c7]+) DE (\d{4})/),re=g("Rendimento l\u00edquido"),q=f&&re&&imMk(f[3],IMON[imNorm(f[2]).slice(0,3)],f[1]);
+ if(q)out.push({date:q.iso,desc:"Rendimento l\u00edquido",amt:re,cur:"BRL",id:""});
+ if(out.length>1){out[0].bal=Math.round((g("Saldo inicial")+out[0].amt)*100)/100;out[out.length-1].bal=g("Saldo final do per\u00edodo")}
  return imFecha(out)}
 function imSantander(L){var out=[],R=/^(\d{2})\/(\d{2})\/(\d{4})\s+(.*?)\s+(\d{6})\s+(-?[\d.]+,\d{2})(?:\s+(-?[\d.]+,\d{2}))?\s*$/,N=function(v){return Number(v.replace(/\./g,"").replace(",","."))};
  L.forEach(function(t){var m=t.match(R);if(!m)return;var k=imMk(m[3],m[2],m[1]);if(!k)return;var a=N(m[6]);if(isNaN(a))return;
@@ -8188,7 +8218,7 @@ Q("mcrow").onclick=mcOpen;
 
 /* ---- Imóveis: notas da compra, das obras e da venda (Configurações › Meus comprovantes) ---- */
 var IMK={o:"Obra ou melhoria",c:"Custo da compra",v:"Custo da venda"},IMI=function(p){return'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'},
- IMC=IMI('<path d="M4 11.5L12 4.5l8 7"/><path d="M6 10v9.5h12V10"/><path d="M10 19.5v-5h4v5"/>');
+ IMCS=IMI('<path d="M4 11.5L12 4.5l8 7"/><path d="M6 10v9.5h12V10"/><path d="M10 19.5v-5h4v5"/>');
 function imvN(){return'<div class="ixn">'+E_("Organização das suas notas · sem vínculo com governos")+'</div>'}
 function imvId(){return IMV.reduce(function(m,i){return i.N.reduce(function(a,t){return Math.max(a,t.id)},Math.max(m,i.id))},0)+1}
 function imvIt(i,t){var d=t.d?t.d.split("-"):[];return Object.assign(hcIt(t),{nt:i,desc:t.n,val:t.v,y:d[0]?+d[0]:null,m:d[1]-1,day:+d[2],dx:{p:t.p,c:t.cp}})}
@@ -8203,8 +8233,8 @@ function imvDel(x,go){var C=Object.keys(x.hc||{}).map(function(m){return x.hc[m]
  if(!L.length){go(no);return}
  gqDlg({ic:"wr",t:"Excluir também a nota do imóvel?",h:H_("O comprovante de {g} também está em {i}. As outras notas e os outros gastos não mudam.",{g:"<b>"+esc(irName(x)||TT(x.sub||x.cat))+"</b>",i:"<b>"+L.map(function(p){return esc(p[0].n)}).join(", ")+"</b>"}),rows:[["Gasto",eur.format(irVal(x))],["Nota do imóvel",TT(IMK[L[0][1].k])]],
   ok:"Excluir tudo",go:function(){put();go(function(){put(1)})},no:"Excluir só o gasto",nogo:function(){go(no)},lk:"Cancelar",lkgo:no});Q("gqdlg").style.zIndex=95}
-function imvRow(){var n=IMV.reduce(function(a,i){return a+i.N.length},0);return bbt(IMC,"Imóveis",IMV.length?TF(IMV.length===1?"1 imóvel":"{n} imóveis",{n:IMV.length})+" · "+imvQ(n):TT("Notas da compra e das obras"),'data-mcim="1"')}
-function imvPage(){var o=gdSheet("imvpg",TT("Imóveis"),"","");o.up=function(){o.querySelector(".cfb").innerHTML='<div class="info" style="margin:0 0 6px">'+E_("Guarde as notas da compra e das obras. Na venda, elas podem reduzir o imposto.")+'</div>'+IMV.map(function(i){return'<button type="button" class="mc-r" data-im="'+i.id+'"><i class="mc-t im-h">'+IMC+'</i><span><b>'+esc(i.n)+'</b><small>'+esc((i.p?irPais(i.p):TT("Outro país"))+" · "+imvQ(i.N.length))+'</small></span><b>'+esc(fmtC(imvTot(i),i.c))+'</b></button>'}).join("")+bbt(IMC,"Adicionar imóvel",TT("Nome, país, data e valor da compra"),'data-im="0"')+imvN()};o.up();
+function imvRow(){var n=IMV.reduce(function(a,i){return a+i.N.length},0);return bbt(IMCS,"Imóveis",IMV.length?TF(IMV.length===1?"1 imóvel":"{n} imóveis",{n:IMV.length})+" · "+imvQ(n):TT("Notas da compra e das obras"),'data-mcim="1"')}
+function imvPage(){var o=gdSheet("imvpg",TT("Imóveis"),"","");o.up=function(){o.querySelector(".cfb").innerHTML='<div class="info" style="margin:0 0 6px">'+E_("Guarde as notas da compra e das obras. Na venda, elas podem reduzir o imposto.")+'</div>'+IMV.map(function(i){return'<button type="button" class="mc-r" data-im="'+i.id+'"><i class="mc-t im-h">'+IMCS+'</i><span><b>'+esc(i.n)+'</b><small>'+esc((i.p?irPais(i.p):TT("Outro país"))+" · "+imvQ(i.N.length))+'</small></span><b>'+esc(fmtC(imvTot(i),i.c))+'</b></button>'}).join("")+bbt(IMCS,"Adicionar imóvel",TT("Nome, país, data e valor da compra"),'data-im="0"')+imvN()};o.up();
  o.querySelector(".cfb").onclick=function(e){var b=e.target.closest("[data-im]");if(b)+b.dataset.im?imvOpen(+b.dataset.im):imvForm(null,function(i){imvOpen(i.id)})}}
 function imvBy(id){return IMV.filter(function(i){return i.id===id})[0]}
 function imvOpen(id){var o=gdSheet("imvi",imvBy(id).n,"","");o.up=function(){var i=imvBy(id);if(!i){gdClose(o);return}o.querySelector("h3").textContent=i.n;var F=function(v){return esc(fmtC(v,i.c))},
@@ -8263,14 +8293,14 @@ async function shRecv(b,n){var h=new Uint8Array(await b.slice(0,1024).arrayBuffe
 /* guarda o arquivo como comprovante: PDF como está, foto com os cantos ajustados */
 function shAdd(b,o,done){if(b.pdf){cpPdfIn(b,o,done);return}var u=URL.createObjectURL(b),im=new Image();im.onload=function(){URL.revokeObjectURL(u);o.remove();cpCrop(im,done)};im.onerror=function(){URL.revokeObjectURL(u);o.querySelector(".cpmsg").textContent=TT("Não foi possível ler essa imagem.")};im.src=u}
 function shCard(b,n,pdf){b.pdf=pdf;var tm=bkTam(b.size),o=gmOv("shov",gmHead("Arquivo recebido",H_("O que é este {w}?",{w:EM("arquivo")}),1)+'<div class="gmb"><div class="im-f"><i class="mc-t"></i><span><b>'+esc(n)+'</b><small>'+esc((pdf?"PDF":TT("Imagem"))+" · "+tm)+'</small></span></div>'+
-  imvOp("nv",'<path d="M12 5v14M5 12h14"/>',"Gasto novo","Abre o lançamento com o arquivo anexado")+imvOp("ex",CPCLIP,"Gasto que já existe","Junta o arquivo a um lançamento")+imvOp("im",IMC,"Nota de um imóvel","Compra, obra ou melhoria")+(pdf?imvOp("bk",'<path d="M6 3.5h9l4 4v13H6z"/><path d="M9 12h7M9 16h5"/>',"Extrato ou fatura do banco","Abre a pré-visualização da importação"):"")+
+  imvOp("nv",'<path d="M12 5v14M5 12h14"/>',"Gasto novo","Abre o lançamento com o arquivo anexado")+imvOp("ex",CPCLIP,"Gasto que já existe","Junta o arquivo a um lançamento")+imvOp("im",IMCS,"Nota de um imóvel","Compra, obra ou melhoria")+(pdf?imvOp("bk",'<path d="M6 3.5h9l4 4v13H6z"/><path d="M9 12h7M9 16h5"/>',"Extrato ou fatura do banco","Abre a pré-visualização da importação"):"")+
   '<p class="info cpmsg" role="status"></p><button type="button" class="cancel" data-gmx="1">'+E_("Cancelar")+'</button></div>');kGmX(o);
  if(pdf)cpPgs(b,1,1,160).then(function(L){o.querySelector(".mc-t").innerHTML='<img alt="" src="'+L[0].toDataURL("image/jpeg",.8)+'"><em>PDF</em>';o.querySelector(".im-f small").textContent="PDF · "+TF(L.n===1?"1 página":"{n} páginas",{n:L.n})+" · "+tm}).catch(function(){});
  else{var u=URL.createObjectURL(b);o.querySelector(".mc-t").innerHTML='<img alt="" src="'+u+'">';o.querySelector(".mc-t img").onload=function(){URL.revokeObjectURL(u)}}
  o.addEventListener("click",function(e){var x=e.target.closest("[data-op]");if(!x)return;x=x.dataset.op;
   if(x==="nv")shAdd(b,o,function(id){openSheetNew();cpSetForm(id)});
   else if(x==="ex")imvPick("Arquivo recebido","De qual {w} é?","gasto",entries.filter(function(e){return e.t==="s"}).concat(rules.filter(function(r){return r.t==="s"&&!r.plan}),KC.b).filter(function(y){return !cpC(y)}),"Todos os gastos já têm comprovante.",function(y,k){shAdd(b,k,function(id){o.remove();cpRef(cpAt(y),id);delete CPN[id];avSync();render();gnToast(TT("Comprovante guardado."))});return false});
-  else if(x==="im"){var go=function(i){shAdd(b,o,function(id){imvNota(i,null,{cp:id})})};if(!IMV.length)imvForm(null,go);else if(IMV.length===1)go(IMV[0]);else{var k=gmOv("impk",gmHead("Arquivo recebido",H_("De qual {w} é?",{w:EM("imóvel")}),1)+'<div class="gmb">'+IMV.map(function(i){return imvOp(i.id,IMC,"","").replace("<b></b><small></small>","<b>"+esc(i.n)+"</b><small>"+esc(imvQ(i.N.length))+"</small>")}).join("")+'</div>');kGmX(k);k.addEventListener("click",function(e){var z=e.target.closest("[data-op]");if(z){k.remove();go(imvBy(+z.dataset.op))}})}}
+  else if(x==="im"){var go=function(i){shAdd(b,o,function(id){imvNota(i,null,{cp:id})})};if(!IMV.length)imvForm(null,go);else if(IMV.length===1)go(IMV[0]);else{var k=gmOv("impk",gmHead("Arquivo recebido",H_("De qual {w} é?",{w:EM("imóvel")}),1)+'<div class="gmb">'+IMV.map(function(i){return imvOp(i.id,IMCS,"","").replace("<b></b><small></small>","<b>"+esc(i.n)+"</b><small>"+esc(imvQ(i.N.length))+"</small>")}).join("")+'</div>');kGmX(k);k.addEventListener("click",function(e){var z=e.target.closest("[data-op]");if(z){k.remove();go(imvBy(+z.dataset.op))}})}}
   else{if(!isPlus()){plLock("imp");Q("pllk").style.zIndex=95;return}o.remove();var f=new File([b],n,{type:"application/pdf"}),k=gmOv("impk",gmHead("Arquivo recebido",H_("É {w} ou fatura?",{w:EM("extrato")}),1)+'<div class="gmb">'+imvOp("e",'<path d="M6 3.5h9l4 4v13H6z"/><path d="M9 12h7M9 16h5"/>',"Extrato da conta","Entradas e saídas da conta")+imvOp("f",'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10.5h18"/>',"Fatura do cartão","Compras do cartão de crédito")+'</div>');kGmX(k);
    k.addEventListener("click",function(e){var z=e.target.closest("[data-op]");if(!z)return;k.remove();avCfg(10);if(z.dataset.op==="e")imPick(f);else fatPick(f)})}})}
 
