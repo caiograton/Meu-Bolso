@@ -88,7 +88,7 @@ async def t_tres_gratis_e_desfazer_devolve_ate_duas(h):
     await importa(h)
     assert await h.E("[XPQ.n,entries.length-%d,entries[entries.length-1].desc,entries.filter(e=>e.qk).length]" % n) == [1, 3, 'Salário', 1]
     for i in range(3):
-        await h.E("imUndoOpen(IMPS[IMPS.length-1].id);imUndo(false)")
+        await h.E("imUndo(IMPS[IMPS.length-1].id,false)")
         await importa(h)
     assert await h.E("[XPQ.n,XPQ.b,entries.length-%d]" % n) == [2, 2, 3], 'só 2 devoluções'
     await h.E("XPQ.n=3;window.CL=0;Q('xpfile').click=function(){CL++};Q('xppick').click()")

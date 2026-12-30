@@ -12,7 +12,7 @@ async def t_importar_desfazer_e_gerar(h):
     for f in ('pdf', 'xlsx', 'lista'):
         await gera(h, f); await h.E("Q('exview').click();0"); await h.espera(300); assert await h.E("!Q('exv').hidden"), f
         x = await h.E("Q('exv').innerText"); await h.E("Q('exv').hidden=true;exClose();0")
-    await h.E("IM_U=IMPS[0].id;imUndo(false);0"); await h.espera(200)
+    await h.E("imUndo(IMPS[0].id,false);0"); await h.espera(200)
     assert await h.E("[entries.length,entries[0].desc,acAll()[1].b,IMPS.length]") == [1, 'Set', b0, 0], 'desfazer devolve tudo como estava'
 
 async def t_arrastar_volta_do_banco(h):
