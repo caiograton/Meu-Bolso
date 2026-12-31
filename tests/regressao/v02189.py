@@ -18,6 +18,14 @@ async def t_sem_saldo_diz_o_que_leu(h):
     r = await h.E(ABRE % json.dumps(CSV.replace(",23.40", ",-23.40") % " (EUR)") + ".then(function(r){return [r[0],document.querySelector('#imb .imbn b').textContent]})")
     assert r == [False, "Sem saldo para conferir"], r
 
+async def t_linha_de_total_nao_vira_lancamento(h):
+    """"Total income" e "Total expenses" no fim do extrato não entram como lançamento."""
+    import json
+    await h.pronto(DADOS)
+    csv = "Date,Description,Amount (EUR)\n02/12/2026,Tesco,-23.40\n03/12/2026,Salary,1850.00\n04/12/2026,Rent,-700.00\n,Total income,1850.00\n,Total expenses,-723.40\n"
+    r = await h.E("imPick(new File([%s],'x.csv')).then(function(){return IM?IM.items.map(function(x){return x.tx.amt}):Q('immsg').textContent})" % json.dumps(csv))
+    assert r == [-23.4, 1850, -700], r
+
 async def t_desfazer_igual_nas_tres_listas(h):
     """Planilha, extrato e fatura usam a mesma linha e a mesma janela; dá para manter os editados."""
     await h.pronto(DADOS)
