@@ -27,6 +27,7 @@ async def t_segurar_comeca_e_toque_marca(h):
 
 
 async def t_mes_inteiro(h):
+    await h.pg.clock.install(time='2026-12-20T12:00:00')  # os dados são de 2026
     await abre(h); await segura(h, '.bf-m'); assert await h.E(ESC) == [1, 2, 3]
     await h.E("msDo('del');0"); t = await h.E("document.querySelector('#k94c,.k94c,[id^=k94]').textContent"); assert 'dezembro 2026' in t and '1 fixo' in t, t
 

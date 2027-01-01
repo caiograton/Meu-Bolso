@@ -23,6 +23,7 @@ async def t_fatura_um_cartao_por_vez(h):
     await h.pronto(LIMPO)
     await h.E("FAT={r:{ok:true,src:{t:'Data;Valor'},banco:'Nubank',cur:'EUR',lim:3000,fech:new Date(2026,11,3),venc:new Date(2026,11,10),fin:'4821',br:'m',total:84,sig:[],chk:{st:'ok'},tx:[{date:new Date(2026,10,12),desc:'Mercado',v:84,raw:''}]}};fatCard(FAT.r);0")
     await h.espera(300); await h.E("Q('kcfok').click();0"); await abre(h, ['fafat']); await h.E("fatImport()&&0")
+    await abre(h, ['acov']); await h.E("Q('acov').querySelector('.save').click();0")  # "Esta fatura já foi paga?" (0.2.196)
     await abre(h, ['imdone']); await h.E("Q('imdok').click();0"); await abre(h, ['qov']); assert await h.E("MX") == 1
 
 async def t_bancos_vazio_centralizado(h):

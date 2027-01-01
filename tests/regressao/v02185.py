@@ -24,6 +24,7 @@ async def t_banco_abre_no_mes_atual(h):
 
 async def t_puxar_e_voltar_leva_tudo_junto(h):
     """Puxar além do fim e voltar com o dedo: nenhum filho da tela pode atrasar em relação aos outros."""
+    await h.pg.clock.set_system_time("2026-12-30T12:00:00")  # a fatura fecha dia 28: a linha da anterior só aparece depois
     await abre(h); await h.E(BANCO); await h.E("acGo(1);Q('main').scrollTop=9999;0"); await h.espera(300)
     assert await h.E("!!document.querySelector('#main .kc-ant')")
     await h.E("window.EL=[].filter.call(Q('main').children,function(e){return e.getClientRects().length});window.B0=EL.map(function(e){return e.getBoundingClientRect().top});window.MX=0;window.PX=0;window.RUN=1;"
