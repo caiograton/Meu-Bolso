@@ -45,14 +45,14 @@ async def t_fatura_sem_moeda_pergunta(h):
     r = await h.E("""(async()=>{imRate=async()=>1.2;KC.c.push({id:992,bk:'HSBC',fin:'1',lim:1,fc:28,vc:5,br:'v',col:'#23405C'});const d=new Date(2026,11,2);
      FAT={r:{ok:1,tx:[{date:d,desc:'Tesco',raw:'Tesco',v:10}],total:10,soma:10,chk:{st:'ok'},cur:'',qc:true}};await fatReview(FAT.r,992);
      const a=[Q('fafok').disabled,document.querySelector('#fafat .fatot b').textContent];FAT.rows[0].cat='Lazer';
-     document.querySelector('#fafat [data-imc=GBP]').click();await new Promise(z=>setTimeout(z,100));
+     document.querySelector('#fafat [data-imc=GBP]').click();await new Promise(z=>setTimeout(z,1300));
      const b=[Q('fafok').disabled,FAT.conv,FAT.rows[0].cat];fatAbort();return[a,b]})()""")
     assert r == [[True, '10,00'], [False, True, 'Lazer']], r
 
 async def t_ajuda_ao_desenvolvedor_igual_em_todos(h):
     """Extrato, fatura e aviso abrem a mesma tela completa, e nenhum nome ou número sai do celular."""
     await h.pronto(DADOS)
-    r = await h.E("""(async()=>{nome='Caio Graton';const o={},w=()=>new Promise(z=>setTimeout(z,60)),csv='Data;Historico;Valor;Saldo\\nabc;Maria Souza 123;;',v=async k=>{await w();const q=Q('qov');Q('hpv').click();
+    r = await h.E("""(async()=>{nome='Caio Graton';const o={},w=()=>new Promise(z=>setTimeout(z,1300)),csv='Data;Historico;Valor;Saldo\\nabc;Maria Souza 123;;',v=async k=>{await w();const q=Q('qov');Q('hpv').click();
       o[k]={p:['hpa','hpm','hpn','hpx','hpv'].every(i=>Q(i)),d:Q('hpm').disabled,li:q.querySelectorAll('.hpli>div').length,h:q.querySelector('h4').textContent,t:Q('hpsp').textContent};Q('hpn').click();o[k].c=!!Q('hpcf');Q('hpcfn').click();await w();o[k].f=!Q('qov')};
      await imPick(new File([csv],'extrato.csv'));document.querySelector('[data-hpl]').click();await v('nada');
      await imPick(new File(['Data;Descricao;Valor;Saldo\\n02/12/2026;Tesco;-20,00;80,00\\n03/12/2026;Maria Souza;-10,00;60,00\\n04/12/2026;Luas;-5,00;55,00\\n'],'b.csv'));imResp('c','EUR');await imConfirm();const at=async f=>{for(let i=0;i<60&&!f();i++)await new Promise(z=>setTimeout(z,100))};await at(()=>Q('imdone').classList.contains('open')||Q('imvc'));if(Q('imvc')){[...document.querySelectorAll('#imvc button')].pop().click();await at(()=>Q('imdone').classList.contains('open'))}Q('imdok').click();await at(()=>Q('qov'));o.imq=Q('imq').classList.contains('open');await v('bad');

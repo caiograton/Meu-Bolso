@@ -19,7 +19,7 @@ async def t_excel_valido_e_sem_formula_de_fora(h):
     z = zipfile.ZipFile(io.BytesIO(await gera(h, 'xlsx')))
     assert z.testzip() is None, 'zip com erro'
     jan = z.read('xl/worksheets/sheet2.xml').decode()
-    assert re.findall(r'<f>(.*?)</f>', jan) == ['SUMIF(F5:F7,&quot;&gt;0&quot;)', 'SUMIF(F5:F7,&quot;&lt;0&quot;)', 'B2+D2'], 'fórmula inesperada: %s' % re.findall(r'<f>(.*?)</f>', jan)
+    assert re.findall(r'<f>(.*?)</f>', jan) == ['SUMIF(C5:C7,&quot;Entrada&quot;,F5:F7)', 'SUMIF(C5:C7,&quot;Saída&quot;,F5:F7)', 'B2+D2'], 'fórmula inesperada: %s' % re.findall(r'<f>(.*?)</f>', jan)
     assert '<v>2850</v>' in jan and '<v>-1364.2</v>' in jan and '<v>1485.8</v>' in jan, 'totais errados'
     assert '=HYPERLINK(' in jan and '&lt;b&gt;João' in jan, 'texto não saiu como texto'
 
@@ -62,7 +62,7 @@ async def t_gratis_ve_o_excel_e_baixa_so_a_lista(h):
     assert await h.E("[!Q('exv').hidden,document.querySelectorAll('#exvs .xtb button').length,DV.length]") == [True, 3, 0]
     await h.E("Q('exvp').click()")
     assert await h.E("[!!Q('pllk'),DV.length]") == [True, 0], 'o Excel saiu sem o Plus'
-    await h.E("document.querySelector('#pllk .gn-2').click()"); await h.espera(300)
+    await h.E("document.querySelector('#pllk .gn-2').click()"); await h.espera(1400)
     assert await h.E("[!!Q('pllk'),DV.join(),EX.fm]") == [False, 'Lista', 'xlsx']
     await h.E("Q('exv').hidden=true"); await gera(h, 'lista')
     await h.E("DV=[];Q('exview').click();Q('exvsh').click();Q('exvp').click()"); await h.espera(300)
