@@ -3247,7 +3247,7 @@ function budgetSummary(){
  var h='<div class="info" style="margin:0">'+baseHtml()+'</div>';
  BCATS.forEach(function(c){var pct=BG.pct[c],pl=b.v*pct/100,sp=bSpent(c),over=pl>0&&sp>pl+0.005,pr=pl>0?sp/pl*100:0,col=COL[c];
   h+='<div class="bsr"><div class="bsh"><i class="tgdot" style="background:'+col+'"></i><b>'+esc(c)+'</b><span class="bsp">'+pfmt(pct)+'%</span><span class="bsq'+(over?' over':'')+'">'+pfmt(pr)+'%</span></div><div class="btrack'+(over?' over':'')+'"><i style="width:'+(over?100:Math.min(100,pr))+'%;background:'+col+'"></i></div><div class="bsf"><span>'+eur.format(sp)+'<em style="font-style:normal"> de </em>'+eur.format(pl)+'</span>'+(pl<=0?'<span>sem meta definida</span>':over?'<span class="over"><b>'+eur.format(sp-pl)+'</b> acima</span>':'<span>faltam <b>'+eur.format(pl-sp)+'</b></span>')+'</div></div>'});
- var x=0;lanc(cur.y,cur.m).forEach(function(i){if(i.t==="s"&&BCATS.indexOf(i.cat)<0)x+=nv(i)});if(x>.004)h+='<div class="bsr"><div class="bsh"><i class="tgdot" style="background:'+safeCol(COL[""])+'"></i><b>Sem categoria</b><span class="bsq">'+eur.format(x)+'</span></div></div>';
+ var x=0;lanc(cur.y,cur.m).forEach(function(i){if(i.t==="s"&&BCATS.indexOf(i.cat)<0)x+=nv(i)});if(x>.004)h+='<div class="bsr"><div class="bsh" style="flex-wrap:wrap"><i class="tgdot" style="background:'+safeCol(COL[""])+'"></i><b>Sem categoria</b><span class="bsq">'+eur.format(x)+'</span></div></div>';
  return h}
 
 function monthBar(x){var m=monthBar0();return x?'<div class="mrow">'+m+x+'</div>':m}
