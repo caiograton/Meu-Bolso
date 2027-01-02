@@ -4,7 +4,7 @@ from v02177 import abre
 
 async def nova(h, w=384, alt=775, kb=463):
     await h.pg.set_viewport_size(dict(width=w, height=alt)); await abre(h)
-    await h.E("msSet({1:1});msDo('cat');var C=document.querySelectorAll('#msc [data-mc=c]');C[C.length-1].click();document.querySelector('#msc [data-mc=new]').click();0")
+    await h.E("msSet({1:1});msDo('ed');document.querySelector('#mse [data-v=cat]').click();var C=document.querySelectorAll('#msc [data-mc=c]');C[C.length-1].click();document.querySelector('#msc [data-mc=new]').click();0")
     await h.pg.fill('#msni', 'Voar'); await h.pg.set_viewport_size(dict(width=w, height=kb)); await h.espera(500)
 
 
@@ -13,7 +13,7 @@ VE = "[!!Q('msc'),!!Q('msni'),!!MS,document.activeElement===Q('msni')&&!!Q('msni
 
 async def t_barra(h):
     await abre(h); await h.E("msSet({1:1});0")
-    assert await h.E("[].map.call(document.querySelectorAll('#msb [data-ms]'),function(b){return b.textContent})") == ['×', 'Marcar todos', 'Trocar categoria', 'Apagar']
+    assert await h.E("[].map.call(document.querySelectorAll('#msb [data-ms]'),function(b){return b.textContent})") == ['×', 'Marcar todos', 'Editar', 'Apagar']
 
 
 async def t_tudo_visivel_com_teclado(h):
@@ -36,6 +36,8 @@ async def t_voltar_por_etapas(h):
     await h.pg.set_viewport_size(dict(width=384, height=775)); await h.espera(400)
     await h.E("goBack();0"); assert await h.E(VE) == [True, False, True, False], 'o segundo fecha só o campo'
     await h.E("goBack();0"); assert await h.E(VE) == [False, False, True, False]
+    assert await h.E("!!Q('mse')"), 'volta para a janela Editar'
+    await h.E("goBack();0"); assert await h.E("!Q('mse')&&MS!==null")
     await h.E("goBack();0"); assert await h.E("MS===null")
 
 

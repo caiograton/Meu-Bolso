@@ -35,16 +35,17 @@ async def t_mes_inteiro(h):
 async def t_apagar_e_desfazer(h):
     await abre(h); await h.E("entries[3].cp='0123456789abcdef';var A0=JSON.stringify(entries);msSet({1:1,4:1});msDo('del');0"); assert '1 tem comprovante' in await h.E("Q('k94c').textContent"); assert await h.E("entries.length") == 5, 'apagou sem confirmar'
     await h.E("document.querySelector('.dzgo').click();0"); assert await h.E("entries.map(function(e){return e.id})") == [2, 3, 5] and await h.E("rules.length") == 1
-    assert '2 transações apagadas' in await h.E("document.querySelector('.bf-bal').textContent")
+    assert '2 lançamentos apagados' in await h.E("document.querySelector('.bf-bal').textContent")
     await h.E("entries.push(Object.assign({},entries[0],{id:101}));document.querySelector('.bf-bal button').click();0")
     assert await h.E("entries.map(function(e){return e.id})") == [1, 2, 3, 4, 5, 101], 'desfazer não pode perder o que entrou depois'
     assert await h.E("JSON.stringify(entries.slice(0,5))===A0")
 
 
 async def t_trocar_categoria(h):
-    await abre(h); await h.E("var A0=JSON.stringify(entries);msSet({1:1,3:1});msDo('cat');0"); assert not await h.E("!!Q('msc')"), 'saída com entrada não troca'
-    await h.E("msSet({1:1,2:1,5:1});msDo('cat');0"); await h.pg.tap('#msc [data-mc=go]'); assert await h.E("!!Q('msc')"), 'trocou sem escolher'
+    await abre(h); await h.E("var A0=JSON.stringify(entries);msSet({1:1,3:1});msDo('ed');document.querySelector('#mse [data-v=cat]').click();0"); assert not await h.E("!!Q('msc')"), 'saída com entrada não troca'
+    await h.E("msSet({1:1,2:1,5:1});msDo('ed');document.querySelector('#mse [data-v=cat]').click();0"); await h.pg.tap('#msc [data-mc=go]'); assert await h.E("!!Q('msc')"), 'trocou sem escolher'
     await h.E("document.querySelector('#msc [data-mc=c][data-c=Prazeres]').click();document.querySelector('#msc [data-mc=new]').click();Q('msni').value='Viagem X';document.querySelector('#msc [data-mc=add]').click();document.querySelector('#msc [data-mc=go]').click();0")
+    await h.E("document.querySelector('#mse .save').click();0")
     r = await h.E("entries.map(function(e){return[e.cat,e.sub,e.qk||0,e.ied||0]})")
     assert r[0] == ['Prazeres', 'Viagem X', 0, 0] and r[1] == ['Prazeres', 'Viagem X', 0, 1] and r[4][2] == 0 and r[2][1] == 'Salário', r
     await h.E("document.querySelector('.bf-bal button').click();0"); assert await h.E("JSON.stringify(entries)===A0") and await h.E("CATS.Prazeres.indexOf('Viagem X')>=0")
